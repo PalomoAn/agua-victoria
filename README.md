@@ -1,5 +1,7 @@
 # Agua Victoria
 
+[![Tests](https://github.com/PalomoAn/agua-victoria/actions/workflows/tests.yml/badge.svg)](https://github.com/PalomoAn/agua-victoria/actions/workflows/tests.yml)
+
 When does the water come on in Ciudad Victoria? A page with the city's rationing schedule (tandeo) by colonia, and the scraper that keeps it current.
 
 Independent project, not run by COMAPA. These are scheduled hours, not proof that water arrived.
