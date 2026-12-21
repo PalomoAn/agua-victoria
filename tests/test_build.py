@@ -34,6 +34,20 @@ def test_average_uses_whole_weeks():
     assert (a["days_per_week"], a["hours_per_week"]) == (1.0, 4.0)
 
 
+def test_sectors_taking_turns_are_separate_rows():
+    # Like Alta Vista S-3: one sector every 4 days from the 2nd, another every 4 days from the 4th
+    days = {d: [row("X, COLONIA", "00:00-24:00")] for d in range(2, 30)}
+    for d in days:
+        if d % 4 == 2:
+            days[d].append(row("S-3, COLONIA", "04:00-09:00", "CASA MORADA"))
+        if d % 4 == 0:
+            days[d].append(row("S-3, COLONIA", "04:00-09:00", "MICROS AZULES"))
+    s3 = [r for r in build.build(days, sorted(days)) if r["colonia_raw"] == "S-3, COLONIA"]
+    assert [r["sector"] for r in s3] == ["CASA MORADA", "MICROS AZULES"]
+    assert [(r["days_per_week"], r["hours_per_week"]) for r in s3] == [(1.8, 8.8), (1.8, 8.8)]
+    assert [r["name"] for r in s3] == ["S-3, colonia (Casa Morada)", "S-3, colonia (Micros Azules)"]
+
+
 def test_half_loaded_days_are_left_out():
     days = {d: [row(f"C{i}", "06:00-10:00") for i in range(40)] for d in range(2, 31)}
     days[31] = days[2][:10]

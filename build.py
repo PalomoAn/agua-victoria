@@ -54,9 +54,18 @@ def whole_weeks(good):
     return good
 
 
+def split_colonias(days, good):
+    """Colonias listed under more than one sector this month. Each sector gets its own row,
+    even when they take turns on different days, so their hours aren't added together."""
+    seen = defaultdict(set)
+    for d in good:
+        for r in days[d]:
+            seen[r["colonia"]].add(r["sector"])
+    return {c for c, s in seen.items() if len(s) > 1}
+
+
 def build(days, good):
-    twice = {r["colonia"] for d in good for r in days[d]
-             if len({x["sector"] for x in days[d] if x["colonia"] == r["colonia"]}) > 1}
+    twice = split_colonias(days, good)
     found = defaultdict(lambda: defaultdict(set))  # colonia -> (start, end) -> days
     sectors, texts = defaultdict(Counter), defaultdict(Counter)
     for d in good:
@@ -74,7 +83,7 @@ def build(days, good):
         total = sum((e - s) * len(ds & sample) for (s, e), ds in spans.items())
         rows.append({
             "id": len(rows) + 1,
-            "name": pretty(key[0]),
+            "name": pretty(key[0]) + (f" ({pretty(key[1])})" if key[1] else ""),
             "colonia_raw": key[0],
             "sector": sectors[key].most_common(1)[0][0],
             "horario": " / ".join(t for t, _ in texts[key].most_common()),
