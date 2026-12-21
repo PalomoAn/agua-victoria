@@ -1,0 +1,112 @@
+"""Turn the scraped days in data/ into what the page reads: site/data/calendar.csv and meta.json.
+
+If there isn't enough of a month yet, the calendar already in site/data stays as it is.
+"""
+import calendar as cal
+import csv
+import json
+import statistics
+from collections import Counter, defaultdict
+from datetime import date, datetime
+from pathlib import Path
+
+DATA, OUT = Path("data"), Path("site/data")
+MIN_DAYS = 14  # good days needed before a month replaces the one on the page
+COLUMNS = ["id", "name", "colonia_raw", "sector", "horario", "days_per_week", "hours_per_week", "slots", "calendar_read"]
+SMALL = {"de", "del", "la", "las", "los", "el", "y", "a"}
+
+
+def hours(text):
+    """'11:00-00:00' -> (11.0, 24.0)"""
+    start, end = (int(t[:2]) + int(t[3:5]) / 60 for t in text.replace(" ", "").split("-"))
+    return start, end if end > start else 24.0
+
+
+def pretty(raw):
+    """'EL MIRADOR, COLONIA' -> 'El Mirador, colonia'"""
+    name, sep, kind = raw.title().rpartition(", ")
+    words = (name if sep else raw.title()).split(" ")
+    words = [w.lower() if i and w.lower() in SMALL and not words[i - 1].endswith(",") else w for i, w in enumerate(words)]
+    return " ".join(words) + (sep + kind.lower() if sep else "")
+
+
+def read_month(year, month, root=DATA):
+    days = {}
+    for p in sorted((root / f"{year}").glob(f"{year}-{month:02d}-*.csv")):
+        with p.open(encoding="utf-8") as f:
+            days[date.fromisoformat(p.stem).day] = list(csv.DictReader(f))
+    return days
+
+
+def good_days(days):
+    """Days that aren't half loaded: COMAPA often publishes the last ones incomplete."""
+    if not days:
+        return []
+    usual = statistics.median(len(r) for r in days.values())
+    return sorted(d for d, r in days.items() if len(r) >= usual * 0.6)
+
+
+def whole_weeks(good):
+    """The first 28 days in a row, so every weekday counts the same. Otherwise a missing day skews the average."""
+    for i in range(len(good) - 27):
+        if good[i + 27] - good[i] == 27:
+            return good[i:i + 28]
+    return good
+
+
+def build(days, good):
+    twice = {r["colonia"] for d in good for r in days[d]
+             if len({x["sector"] for x in days[d] if x["colonia"] == r["colonia"]}) > 1}
+    found = defaultdict(lambda: defaultdict(set))  # colonia -> (start, end) -> days
+    sectors, texts = defaultdict(Counter), defaultdict(Counter)
+    for d in good:
+        for r in days[d]:
+            key = (r["colonia"], r["sector"] if r["colonia"] in twice else "")
+            for part in r["horario"].split("/"):
+                if "-" in part:
+                    found[key][hours(part)].add(d)
+                    texts[key][part.strip()] += 1
+            sectors[key][r["sector"]] += 1
+    rows, sample = [], set(whole_weeks(good))
+    for key in sorted(found):
+        spans = found[key]
+        served = set().union(*spans.values()) & sample
+        total = sum((e - s) * len(ds & sample) for (s, e), ds in spans.items())
+        rows.append({
+            "id": len(rows) + 1,
+            "name": pretty(key[0]),
+            "colonia_raw": key[0],
+            "sector": sectors[key].most_common(1)[0][0],
+            "horario": " / ".join(t for t, _ in texts[key].most_common()),
+            "days_per_week": round(len(served) * 7 / len(sample), 1),
+            "hours_per_week": round(total * 7 / len(sample), 1),
+            "slots": "|".join(f"{','.join(map(str, sorted(ds)))}@{s:g}-{e:g}" for (s, e), ds in sorted(spans.items())),
+            "calendar_read": "scraped",
+        })
+    return rows
+
+
+def main(today=None):
+    today = today or date.today()
+    year, month = today.year, today.month
+    days = read_month(year, month)
+    good = good_days(days)
+    if len(good) < MIN_DAYS:
+        print(f"only {len(good)} good days for {year}-{month:02d}, keeping the calendar already on the page")
+        return
+    rows = build(days, good)
+    size = cal.monthrange(year, month)[1]
+    with (OUT / "calendar.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, COLUMNS)
+        w.writeheader()
+        w.writerows(rows)
+    stamps = [r["scraped_at"] for d in days.values() for r in d]
+    updated = datetime.fromisoformat(max(stamps)).date().isoformat()
+    meta = {"month": f"{year}-{month:02d}", "days": size,
+            "skip": [d for d in range(1, size + 1) if d not in good], "updated": updated, "source": "scraper"}
+    (OUT / "meta.json").write_text(json.dumps(meta))
+    print(f"{len(rows)} colonias, {len(good)} of {size} days")
+
+
+if __name__ == "__main__":
+    main()

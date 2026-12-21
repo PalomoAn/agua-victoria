@@ -1,0 +1,58 @@
+# Agua Victoria
+
+When does the water come on in Ciudad Victoria? A page with the city's rationing schedule (tandeo) by colonia, and the scraper that keeps it current.
+
+Independent project, not run by COMAPA. These are scheduled hours, not proof that water arrived.
+
+## How it works
+
+```
+COMAPA's calendar -> scrape.py -> data/YYYY/*.csv -> build.py -> site/data/ -> GitHub Pages
+```
+
+A GitHub Action does all of it every morning. If the scraper fails, the page stays up with the last good data and the run goes red.
+
+## Set it up
+
+1. Create a **public** repo called `agua-victoria` and push these files to `main`. (Pages needs a paid plan for private repos.)
+2. Settings > Pages > Source: **GitHub Actions**. Do this before the first run, or the deploy step fails.
+3. Actions > Update calendar and page > **Run workflow**, without the backfill box. This tests the scraper on the rest of this month.
+4. Check a few rows in `data/` against COMAPA's page. Then run it again with the backfill box ticked (30 to 45 minutes).
+
+The page will be at `https://<user>.github.io/agua-victoria/`. For your own domain: Settings > Pages > Custom domain, plus a CNAME record pointing to `<user>.github.io`.
+
+## Run it on your computer
+
+```bash
+pip install -r requirements.txt pytest
+playwright install chromium
+pytest
+python scrape.py --from 2026-12-14 --to 2026-12-16
+python build.py
+python -m http.server -d site
+```
+
+## Good to know
+
+- **What updates daily:** the month chart, the tank calculator, the colonia ranking and the search. **What doesn't:** the map, the comparison by date, the dam, supply, marginalisation and rain sections. Those are a snapshot from December 2026.
+- The page changes month once COMAPA has loaded at least 14 good days of it. Until then it keeps the old one, and says which.
+- **No 1st of the month.** The date code on COMAPA's page can't ask for it.
+- The scraper uses the page like a visitor would. The API behind it needs a key that belongs to COMAPA's site, so this doesn't call it directly.
+- A day is never saved if the row count doesn't match the page's own heading.
+- Until the first good scrape, the page shows a December calendar where 408 of 481 colonias were inferred from others in the same sector.
+- GitHub can run scheduled jobs late, and its servers might be blocked by COMAPA. If so, run `scrape.py` elsewhere and push `data/`.
+
+## Files
+
+| Path | What |
+|---|---|
+| `scrape.py` | Reads COMAPA's calendar, one CSV per day |
+| `build.py` | Turns a month of days into one row per colonia |
+| `site/index.html`, `site/app.js` | The page and its charts |
+| `site/dash.js` | Loads the data files and redraws |
+| `tests/` | Run against a local copy of COMAPA's page behaviour, not the real site |
+
+## Credits
+
+Dam levels: CONAGUA through [conagua-presas](https://github.com/lapanquecita/conagua-presas) (MIT). Postal code areas: [mexico-geojson](https://github.com/open-mexico/mexico-geojson) (MIT). Marginalisation index: CONAPO 2020. Supply: state cost-benefit study for the second aqueduct line. Fonts: Pirata One and Barlow (SIL Open Font License). Charts: D3 (ISC).
+The elMyutant name and logos are not part of any licence on this repo.

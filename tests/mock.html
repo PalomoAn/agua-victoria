@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8">
+<!-- Stand-in that copies what the real page does: a hidden first table, rows swapped in place,
+     the form hidden when a day has no list, and the same date arithmetic bug. -->
+<button onclick="find_()">COLONIAS CON SERVICIO HOY</button>
+<table id="GridResultados"><thead><tr><th>COLONIA</thead><tbody></tbody></table>
+<div id="box" style="display:none"><label>Fecha <input type="date" id="TxtFecha" value="2026-12-21"></label>
+<button onclick="find_()">BUSCAR FECHA</button><h2 id="h"></h2>
+<table id="GridHoy"><thead><tr><th>COLONIA<th>SECTOR<th>HORARIO</thead><tbody></tbody></table></div>
+<script>
+const $ = id => document.getElementById(id);
+$('GridResultados').style.display = 'none';
+async function find_() {
+  const f = new Date($('TxtFecha').value);
+  const r = await fetch('/api/solicitafechasectorcolonia/' + encodeURIComponent(`${f.getFullYear()}/${f.getMonth() + 1}/${f.getDate() + 1}`));
+  const d = r.ok ? await r.json() : null;
+  await new Promise(k => setTimeout(k, 300));
+  $('box').style.display = d ? '' : 'none';
+  if (!d) return;
+  $('h').textContent = d.count + ' Colonias';
+  document.querySelector('#GridHoy tbody').innerHTML = d.rows.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('');
+}
+</script>

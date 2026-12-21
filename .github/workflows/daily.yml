@@ -1,0 +1,65 @@
+name: Update calendar and page
+
+on:
+  schedule:
+    - cron: "17 11 * * *" # 05:17 in Ciudad Victoria
+  push:
+    branches: [main]
+    paths: [site/**, build.py]
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: Get every missing day since 2025-11-02
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency: daily
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Scrape
+        id: scrape
+        if: github.event_name != 'push'
+        continue-on-error: true # publish what we have, then fail at the end
+        run: |
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+          python scrape.py ${{ inputs.backfill && '--backfill' || '' }}
+      - name: Build page data
+        run: TZ=America/Monterrey python build.py
+      - name: Save new data
+        run: |
+          git add data site/data
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: calendar $(TZ=America/Monterrey date +%F)"
+          git pull --rebase
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      - name: Report a failed scrape
+        if: steps.scrape.outcome == 'failure'
+        run: |
+          echo "::error::The scraper failed. The page was published with the last good data."
+          exit 1
