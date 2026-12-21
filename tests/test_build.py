@@ -63,12 +63,47 @@ def write(root, month, last):
             w.writerow({"query_date": f"2027-{month:02d}-{d:02d}", **row("A, COLONIA", "08:00-22:00")})
 
 
+def write_days(root, month, rows_for):
+    """One CSV per day of 2027-month, from the 2nd to the 28th; rows_for(day) gives that day's rows."""
+    (root / "2027").mkdir(parents=True, exist_ok=True)
+    for d in range(2, 29):
+        with (root / "2027" / f"2027-{month:02d}-{d:02d}.csv").open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, ["query_date", "colonia", "sector", "horario", "scraped_at"])
+            w.writeheader()
+            for r in rows_for(d):
+                w.writerow({"query_date": f"2027-{month:02d}-{d:02d}", **r})
+
+
+def test_unreadable_schedules_are_dropped_not_guessed():
+    days = {2: [row("A, COLONIA", "01:00-"), row("B, COLONIA", "06:00-10:00"), row("C, COLONIA", "06:00-10:00 / 18:00-")]}
+    assert build.drop_unreadable(days) == 2
+    assert [r["colonia"] for r in days[2]] == ["B, COLONIA"]
+
+
+def test_history(tmp_path):
+    base = [row("X, COLONIA", "00:00-24:00")]
+    # Jan: A daily 6-10, one broken row. Feb: A changes sector, B gone. Mar: too few days. Apr: A and B again.
+    write_days(tmp_path, 1, lambda d: base + [row("A, COLONIA", "06:00-10:00", "NORTE"), row("B, COLONIA", "08:00-10:00")]
+               + ([row("C, COLONIA", "01:00-")] if d == 5 else []))
+    write_days(tmp_path, 2, lambda d: base + [row("A, COLONIA", "06:00-10:00", "SUR")])
+    (tmp_path / "2027" / "2027-03-02.csv").write_text((tmp_path / "2027" / "2027-02-02.csv").read_text(encoding="utf-8"), encoding="utf-8")
+    write_days(tmp_path, 4, lambda d: base + [row("A, COLONIA", "06:00-10:00"), row("B, COLONIA", "08:00-10:00")]
+               + [row("S-3, COLONIA", "04:00-09:00", "CASA MORADA" if d % 2 else "MICROS AZULES")])
+    cols, rows, dropped = build.history(tmp_path)
+    assert cols == ["2027-01", "2027-02", "2027-04"]  # March has one day: a gap, not a column of zeros
+    assert dropped == 1
+    by = {(r["colonia_raw"], r["sector"]): r for r in rows}
+    assert [by[("A, COLONIA", "")].get(c) for c in cols] == [28.0, 28.0, 28.0]  # one line across the sector change
+    assert [by[("B, COLONIA", "")].get(c) for c in cols] == [14.0, None, 14.0]  # missing in Feb: blank
+    assert ("C, COLONIA", "") not in by
+    assert {k for k in by if k[0] == "S-3, COLONIA"} == {("S-3, COLONIA", "CASA MORADA"), ("S-3, COLONIA", "MICROS AZULES")}
+
+
 @pytest.mark.parametrize("last, replaced", [(5, False), (31, True)])
 def test_page_changes_only_with_enough_days(tmp_path, monkeypatch, last, replaced):
     monkeypatch.setattr(build, "OUT", tmp_path)
-    monkeypatch.setattr(build.read_month, "__defaults__", (tmp_path / "data",))
     write(tmp_path / "data", 1, last)
-    build.main(date(2027, 1, 2))
+    build.main(date(2027, 1, 2), tmp_path / "data")
     assert (tmp_path / "calendar.csv").exists() is replaced
     if replaced:
         assert '"skip": [1]' in (tmp_path / "meta.json").read_text()

@@ -23,7 +23,7 @@ const M=()=>{const d=dash.data('meta');return d.status==='ok'?d.data:{month:'202
 const fecha=t=>t?+t.slice(8)+' de '+LARGO[+t.slice(5,7)-1]+' de '+t.slice(0,4):'—';
 dash.draw('mlargo',el=>{el.textContent=LARGO[MI()]+' de '+M().month.slice(0,4)});dash.draw('mcorto',el=>{el.textContent=LARGO[MI()]});dash.draw('upd',el=>{el.textContent=fecha(M().updated)});
 dash.draw('falta',el=>{const k=M().skip;el.textContent=k.length?' COMAPA no muestra el calendario completo '+(k.length===1?'del día ':'de los días ')+k.join(', ').replace(/, (\d+)$/,' y $1')+'.':''});
-const pick={pa:'EL MIRADOR, COLONIA',pb:'EL PALMAR, COLONIA'},drawAll=()=>['pa','tc','ga','gb','bars','tk'].forEach(n=>dash.draw(n));
+const pick={pa:'EL MIRADOR, COLONIA',pb:'EL PALMAR, COLONIA'},drawAll=()=>['pa','tc','ga','gb','bars','tk','hc','hs','hg'].forEach(n=>dash.draw(n));
 ['pa','pb'].forEach(k=>dash.draw(k,(el)=>{const d=dash.data('calendar');if(d.status!=='ok'){el.replaceChildren();return}
  const L=[...d.data].sort((a,b)=>a.name.localeCompare(b.name,'es'));if(!L.some(r=>r.id===pick[k]))pick[k]=(d.data.find(r=>r.colonia_raw===pick[k])||L[0]).id;
  el.replaceChildren(...L.map(r=>new Option(r.name,r.id)));el.value=pick[k];el.onchange=()=>{pick[k]=el.value;drawAll()}}));
@@ -62,6 +62,25 @@ dash.draw('supc',(el)=>{const c=box(el,'supply','Agua por fuente, de 2000 a 2022
  s.on('pointermove',e=>{const m=d3.pointer(e),i=Math.max(0,Math.min(D.length-1,Math.floor((m[0]-l)/x.step()))),q=D[i];c.show(x(q.y),m[1],q.y+': acueducto '+q.v[0]+', manantiales '+q.v[1]+', pozos '+q.v[2])}).on('pointerleave',c.hide)});
 dash.draw('chgc',(el)=>{const c=box(el,'history','Promedio de horas programadas en ocho martes, de noviembre de 2025 a diciembre de 2026',250);if(!c)return;const {s,w,h}=c,l=4,b=26,t=26,p=d3.utcParse('%Y-%m-%d'),D=c.rows.map(q=>({d:p(q.date),v:+q.mean_hours})),x=d3.scaleBand().domain(d3.range(D.length)).range([l,w]).paddingInner(.1),y=d3.scaleLinear().domain([0,12]).range([h-b,t]);
  D.forEach((q,i)=>{s.append('rect').attr('x',x(i)).attr('width',x.bandwidth()).attr('y',y(q.v)).attr('height',y(0)-y(q.v)).style('fill',W);tx(s,x(i)+x.bandwidth()/2,y(q.v)-7,q.v.toFixed(1),'middle','k');tx(s,x(i)+x.bandwidth()/2,h-7,mes(q.d)+((i===0||i===2)&&w>=480?' '+q.d.getUTCFullYear():''),'middle')})});
+// ¿Cómo ha cambiado mi colonia? One line per colonia in colonia_months.csv; a split colonia matches by sector too.
+const hrow=r=>{const d=dash.data('colonia_months');if(d.status!=='ok'||!r)return null;return d.data.find(q=>q.colonia_raw===r.colonia_raw&&q.sector===r.sector)||d.data.find(q=>q.colonia_raw===r.colonia_raw&&q.sector==='')||null};
+const hpts=q=>dash.data('colonia_months').data.columns.slice(3).map(c=>({c,d:d3.utcParse('%Y-%m')(c),v:q[c]===''?null:+q[c]}));
+const hpick=()=>{const d=dash.data('calendar');return d.status==='ok'?chosen(d.data,'pa'):null};
+const mlargo=d=>LARGO[d.getUTCMonth()]+' de '+d.getUTCFullYear(),HS=v=>{const n=Math.round(v);return n+(n===1?' hora':' horas')};
+dash.draw('hc',(el)=>{const d=dash.data('calendar');if(d.status!=='ok'){el.replaceChildren();return}
+ el.replaceChildren(...[...d.data].sort((a,b)=>a.name.localeCompare(b.name,'es')).map(r=>new Option(r.name,r.id)));const r=chosen(d.data,'pa');if(r)el.value=r.id;el.onchange=()=>{pick.pa=el.value;drawAll()}});
+dash.draw('hs',(el)=>{const st=dash.data('colonia_months').status,q=hrow(hpick());if(!q){el.textContent=st==='loading'?'—':st==='error'?'No se pudieron cargar los meses anteriores.':'No hay meses anteriores de esta colonia.';return}
+ const P=hpts(q).filter(p=>p.v!==null),last=P[P.length-1];if(!last){el.textContent='No hay meses anteriores de esta colonia.';return}
+ const ago=P.find(p=>+p.d===Date.UTC(last.d.getUTCFullYear()-1,last.d.getUTCMonth(),1))||P[0];
+ if(ago===last){el.textContent='Solo hay datos de '+mlargo(last.d)+': '+HS(last.v)+' a la semana.';return}
+ const now=last.c===M().month?'Este mes tiene ':'En '+mlargo(last.d)+' tenía ';
+ el.textContent='En '+mlargo(ago.d)+' tenía '+HS(ago.v)+' a la semana. '+now+Math.round(last.v)+' en promedio'+(Math.abs(last.v-ago.v)<=2?', más o menos lo mismo.':'.')});
+dash.draw('hg',(el)=>{const q=hrow(hpick()),c=box(el,'colonia_months','Horas programadas por semana en la colonia elegida, mes por mes',240);if(!c)return;if(!q){el.textContent='—';return}
+ const {s,w,h}=c,l=34,r=12,t=14,b=26,D=hpts(q),x=d3.scalePoint().domain(D.map(p=>p.c)).range([l+8,w-r]),y=d3.scaleLinear().domain([0,Math.max(24,d3.max(D,p=>p.v)||0)]).nice().range([h-b,t]);yax(s,y,l,r,w,I);
+ s.append('path').attr('d',d3.line().defined(p=>p.v!==null).x(p=>x(p.c)).y(p=>y(p.v))(D)).style('fill','none').style('stroke',W).style('stroke-width',3);
+ D.filter(p=>p.v!==null).forEach(p=>s.append('circle').attr('cx',x(p.c)).attr('cy',y(p.v)).attr('r',3.5).style('fill',W));
+ const n=D.length-1;D.forEach((p,i)=>{const jan=p.d.getUTCMonth()===0&&x(p.c)-x(D[0].c)>70&&x(D[n].c)-x(p.c)>60;if(i===0||i===n||jan)tx(s,x(p.c),h-6,i===0||i===n?my(p.d):mes(p.d)+' '+p.d.getUTCFullYear(),i===0?'start':i===n?'end':'middle')});
+ s.on('pointermove',e=>{const m=d3.pointer(e)[0],p=D.reduce((a,z)=>Math.abs(x(z.c)-m)<Math.abs(x(a.c)-m)?z:a);c.show(x(p.c),p.v===null?y(0):y(p.v),my(p.d)+': '+(p.v===null?'sin datos':p.v+' h por semana'))}).on('pointerleave',c.hide)});
 dash.draw('eqc',(el)=>{const c=box(el,'equity','Mediana de horas por semana según el grado de marginación',212);if(!c)return;const {s,w,h}=c,D=c.rows,rh=h/D.length,l=152,x=d3.scaleLinear().domain([0,70]).range([l,w-6]);
  D.forEach((q,i)=>{const v=+q.median_hours;tx(s,0,i*rh+rh/2+4,q.group);s.append('rect').attr('x',l).attr('y',i*rh+5).attr('height',rh-10).attr('width',x(v)-l).style('fill',W);tx(s,x(v)+7,i*rh+rh/2+4,Math.round(v)+' h','start','k')})});
 dash.draw('fcc',(el)=>{const c=box(el,'forecast','Caudal real y estimado de los manantiales, de 2000 a 2022',290);if(!c)return;const {s,w,h}=c,l=42,r=84,t=10,b=26,D=c.rows.map(q=>({y:+q.year,a:+q.actual_lps,p:+q.predicted_lps}));

@@ -1,6 +1,6 @@
 // Loads the data files and redraws the page. Every chart in app.js registers itself with dash.draw(name, fn).
 const FILES = ["meta.json", "calendar.csv", "dam_monthly.csv", "supply.csv", "aqueduct_vs_dam.csv",
-  "second_line.csv", "history.csv", "equity.csv", "forecast.csv", "map_areas.json"];
+  "second_line.csv", "history.csv", "equity.csv", "forecast.csv", "map_areas.json", "colonia_months.csv"];
 const store = {}, calcs = {}, draws = {}, listeners = [];
 
 const dash = {

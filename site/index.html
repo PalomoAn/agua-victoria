@@ -134,6 +134,15 @@
 <table data-source="second_line" data-row-key="n"><thead><tr><th data-field="said">Cuándo</th><th data-field="what">Qué se dijo o se hizo</th><th>Fuente</th></tr></thead><tbody data-draw="promises"></tbody></table></div>
 </section>
 
+<section id="mine" data-embeddable>
+<div class="side"><div><h2 id="mine-h">¿Cómo ha cambiado mi colonia?</h2>
+<p>Horas de agua programadas por semana, mes por mes, desde noviembre de 2025.</p>
+<select id="hc" data-draw="hc" data-source="calendar" aria-label="Tu colonia"></select>
+<p style="font-weight:600;margin-top:16px" data-draw="hs" data-source="colonia_months">—</p>
+<p class="q">Son horas publicadas por COMAPA, no agua medida. Si falta un mes, la línea se corta: no hay datos de ese mes.</p></div>
+<div class="ch loading" data-draw="hg" data-source="colonia_months" style="min-height:240px"></div></div>
+</section>
+
 <section id="change" data-embeddable>
 <div class="side"><div><h2 id="change-h">Horas de agua por día, de noviembre de 2025 a hoy</h2>
 <p>Promedio de horas programadas para el día en las mismas 309 colonias, en ocho martes.</p>

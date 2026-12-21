@@ -1,10 +1,12 @@
-"""Turn the scraped days in data/ into what the page reads: site/data/calendar.csv and meta.json.
+"""Turn the scraped days in data/ into what the page reads: site/data/calendar.csv, meta.json
+and colonia_months.csv.
 
 If there isn't enough of a month yet, the calendar already in site/data stays as it is.
 """
 import calendar as cal
 import csv
 import json
+import re
 import statistics
 from collections import Counter, defaultdict
 from datetime import date, datetime
@@ -14,6 +16,7 @@ DATA, OUT = Path("data"), Path("site/data")
 MIN_DAYS = 14  # good days needed before a month replaces the one on the page
 COLUMNS = ["id", "name", "colonia_raw", "sector", "horario", "days_per_week", "hours_per_week", "slots", "calendar_read"]
 SMALL = {"de", "del", "la", "las", "los", "el", "y", "a"}
+SPAN = re.compile(r"\d\d:\d\d-\d\d:\d\d")
 
 
 def hours(text):
@@ -36,6 +39,21 @@ def read_month(year, month, root=DATA):
         with p.open(encoding="utf-8") as f:
             days[date.fromisoformat(p.stem).day] = list(csv.DictReader(f))
     return days
+
+
+def readable(horario):
+    """False for a schedule with a time missing, like '01:00-'. Nothing is guessed."""
+    return all(SPAN.fullmatch(p.replace(" ", "")) for p in horario.split("/") if "-" in p)
+
+
+def drop_unreadable(days):
+    """Remove rows whose schedule can't be read. Returns how many went."""
+    dropped = 0
+    for d, rows in days.items():
+        keep = [r for r in rows if readable(r["horario"])]
+        dropped += len(rows) - len(keep)
+        days[d] = keep
+    return dropped
 
 
 def good_days(days):
@@ -95,10 +113,44 @@ def build(days, good):
     return rows
 
 
-def main(today=None):
+def history(root=DATA):
+    """Hours per week for each colonia, one column per month with enough good days.
+    A colonia missing from a month gets a blank, not a zero. Its line follows colonia_raw,
+    so a sector change between months doesn't break it; a colonia split by sector inside
+    a month (see split_colonias) gets one line per sector."""
+    months = sorted({(int(p.stem[:4]), int(p.stem[5:7])) for p in root.glob("*/*.csv")})
+    lines, names, cols, dropped = defaultdict(dict), {}, [], 0
+    for year, month in months:
+        days = read_month(year, month, root)
+        dropped += drop_unreadable(days)
+        good = good_days(days)
+        if len(good) < MIN_DAYS:
+            continue
+        col, twice = f"{year}-{month:02d}", split_colonias(days, good)
+        cols.append(col)
+        for r in build(days, good):
+            key = (r["colonia_raw"], r["sector"] if r["colonia_raw"] in twice else "")
+            lines[key][col] = r["hours_per_week"]
+            names[key] = r["name"]
+    rows = [{"colonia_raw": c, "sector": s, "name": names[(c, s)], **lines[(c, s)]} for c, s in sorted(lines)]
+    return cols, rows, dropped
+
+
+def write_history(root=DATA):
+    cols, rows, dropped = history(root)
+    with (OUT / "colonia_months.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, ["colonia_raw", "sector", "name", *cols])
+        w.writeheader()
+        w.writerows(rows)
+    print(f"history: {len(rows)} colonias, {len(cols)} months, skipped {dropped} rows with an unreadable schedule")
+
+
+def main(today=None, root=DATA):
     today = today or date.today()
     year, month = today.year, today.month
-    days = read_month(year, month)
+    write_history(root)
+    days = read_month(year, month, root)
+    drop_unreadable(days)
     good = good_days(days)
     if len(good) < MIN_DAYS:
         print(f"only {len(good)} good days for {year}-{month:02d}, keeping the calendar already on the page")
