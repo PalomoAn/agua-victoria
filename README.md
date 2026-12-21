@@ -41,6 +41,7 @@ python -m http.server -d site
 - **No 1st of the month.** The date code on COMAPA's page can't ask for it.
 - The scraper uses the page like a visitor would. The API behind it needs a key that belongs to COMAPA's site, so this doesn't call it directly.
 - A day is never saved if the row count doesn't match the page's own heading.
+- A colonia listed under two sectors in one month gets one row per sector. If COMAPA ever moved a colonia to another sector mid-month, it would show as two rows with part of the hours each. From November 2025 to December 2026 that never happened.
 - Until the first good scrape, the page shows a December calendar where 408 of 481 colonias were inferred from others in the same sector.
 - GitHub can run scheduled jobs late, and its servers might be blocked by COMAPA. If so, run `scrape.py` elsewhere and push `data/`.
 
