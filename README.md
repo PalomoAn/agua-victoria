@@ -69,4 +69,11 @@ The page will be at `https://<user>.github.io/agua-victoria/`. For your own doma
 ## Credits
 
 Dam levels: CONAGUA through [conagua-presas](https://github.com/lapanquecita/conagua-presas) (MIT). Postal code areas: [mexico-geojson](https://github.com/open-mexico/mexico-geojson) (MIT). Marginalisation index: CONAPO 2020. Supply: state cost-benefit study for the second aqueduct line. Fonts: Pirata One and Barlow (SIL Open Font License). Charts: D3 (ISC).
-The elMyutant name and logos are not part of any licence on this repo.
+
+## License
+
+The code is under the [MIT license](LICENSE). That covers the code only, not:
+
+- the elMyutant name and logos
+- the third-party files, which keep their own licenses: see [THIRD_PARTY.md](THIRD_PARTY.md)
+- the data, which comes from COMAPA, CONAGUA, CONAPO and the other sources listed on the page and in Credits
