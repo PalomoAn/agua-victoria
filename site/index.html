@@ -61,7 +61,7 @@
 .av #cm-change{flex:none;min-height:44px;padding:0 14px;font:600 16px "BA",sans-serif;color:inherit;background:transparent;border:2px solid var(--color-fg);cursor:pointer}
 .av #cm-big{font:600 clamp(33px,5.4vw,58px)/1.08 "BC","Arial Narrow",sans-serif;max-width:20ch;margin:0 0 18px;text-wrap:balance}.av #cm-big .lead{display:block;font-size:.66em;margin-bottom:6px}
 .av #cm-next-h{font-weight:600;margin:0 0 2px}.av #cm-next{max-width:640px}.av #cm-next li{padding:8px 0;border-bottom:1px solid var(--r)}.av #cm-next .falta{color:var(--color-fg-muted)}.av #cm-next b{color:var(--color-fg)}
-.av .cm-aviso{font-weight:600;margin:16px 0 0}
+.av .cm-aviso{font-weight:600;margin:16px 0 4px}.av #cm-stale{border-left:5px solid var(--x);padding:4px 0 4px 12px;color:var(--x);font-weight:600;margin-bottom:18px}
 </style>
 <h1 id="title">¿Cuándo me toca?</h1>
 <form id="cm-find" role="search">
@@ -73,10 +73,12 @@
 <div id="cm-answer" tabindex="-1" hidden>
 <div class="cm-top"><div><b id="cm-name"></b><span class="q" id="cm-sector"></span></div><button id="cm-change" type="button">Cambiar</button></div>
 <p id="cm-big" aria-live="polite"></p>
+<p id="cm-stale" role="status" hidden></p>
 <p id="cm-next-h">Después</p>
 <ul id="cm-next"></ul>
 </div>
 <p class="cm-aviso">Es el horario que publica COMAPA. No garantiza que llegue.</p>
+<p class="q" id="cm-checked"></p>
 </div>
 
 <header>

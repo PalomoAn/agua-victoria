@@ -70,11 +70,15 @@ def visit(browser, tmp_path, monkeypatch):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/"
 
-    def go(now, colonia=None, sector="", missing=None, tz="America/Monterrey", link="", script=None, gone=()):
+    def go(now, colonia=None, sector="", missing=None, tz="America/Monterrey", link="", script=None, gone=(), checked=None):
         for d in gone:
             (data / "2026" / f"{d}.csv").unlink()
         (data / "missing.json").write_text(json.dumps(missing or {}))
         when = datetime.fromisoformat(now + "-06:00")
+        stamp = {"checked_at": (checked or now[:10] + "T05:20:00") + "-06:00"}
+        (site / "data" / "last_check.json").write_text(json.dumps(stamp))
+        if checked == "never":
+            (site / "data" / "last_check.json").unlink()
         build.main(when.date(), data)
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, timezone_id=tz, locale="es-MX")
         close.append(ctx)
@@ -179,7 +183,7 @@ def test_nobody_drops_out_of_the_search_on_january_1(visit):
 
 
 def test_january_1_without_a_january_list(visit):
-    page = visit("2027-01-01T09:00", PALMAR, missing=NO_JANUARY)
+    page = visit("2027-01-01T09:00", PALMAR, missing=NO_JANUARY, checked="2026-12-31T05:20:00")
     assert big(page) == f"Hoy, viernes 1 de enero. {FIRST}"
     assert after(page) == [f"Mañana, sábado 2 {NO_LIST}"]
 
@@ -250,6 +254,35 @@ def test_answer_moves_on_while_the_page_is_open(visit):
     page.clock.set_fixed_time(datetime.fromisoformat("2026-12-21T22:01-06:00"))
     page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
     assert big(page) == "Te toca mañana, martes 22, de 8:00 a 22:00."
+
+
+def test_last_check_is_shown_in_victoria_time(visit):
+    page = visit("2026-12-21T19:00", MIRADOR, tz="Asia/Tokyo")
+    assert page.locator("#cm-checked").inner_text() == "Revisado por última vez: 21 de diciembre, 5:20 a. m."
+    page = visit("2026-12-21T19:00", checked="2026-12-21T12:05:00")  # no colonia chosen yet
+    assert page.locator("#cm-checked").inner_text() == "Revisado por última vez: 21 de diciembre, 12:05 p. m."
+
+
+@pytest.mark.parametrize("now, late", [("2026-12-30T12:00", False), ("2026-12-30T12:01", True)])
+def test_warning_after_48_hours(visit, now, late):
+    page = visit(now, S3, MORADA, checked="2026-12-28T12:00:00")
+    assert page.locator("#cm-stale").is_visible() is late
+    # An old check can't say that COMAPA hasn't published the 31st
+    assert big(page).endswith(UNREAD if late else NO_LIST)
+    if late:
+        assert page.locator("#cm-stale").inner_text() == (
+            "Ojo: no hemos podido revisar el horario desde el 28 de diciembre. Puede haber cambiado. Revísalo en COMAPA.")
+
+
+def test_the_1st_keeps_its_message_when_the_check_is_old(visit):
+    page = visit("2027-01-01T09:00", PALMAR, missing=NO_JANUARY, checked="2026-12-29T05:20:00")
+    assert big(page) == f"Hoy, viernes 1 de enero. {FIRST}"
+    assert after(page) == [f"Mañana, sábado 2 {UNREAD}"]
+
+
+def test_before_the_first_check_there_is_no_invented_time(visit):
+    page = visit("2026-12-21T19:00", MIRADOR, checked="never")
+    assert page.locator("#cm-checked").inner_text() == "Revisado por última vez: 20 de diciembre"
 
 
 def test_fits_a_phone(visit):

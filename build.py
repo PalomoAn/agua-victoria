@@ -218,10 +218,10 @@ def write_turns(today, root=DATA):
     print(f"turns: {len(data['colonias'])} colonias, days without a full list: {', '.join(gaps) or 'none'}")
 
 
-def last_check(root=DATA):
+def last_check():
     """Date of the last complete scrape, written by scrape.py. None before the first one."""
-    p = root / "checked.txt"
-    return date.fromisoformat(p.read_text().strip()).isoformat() if p.exists() else None
+    p = OUT / "last_check.json"
+    return json.loads(p.read_text())["checked_at"][:10] if p.exists() else None
 
 
 def main(today=None, root=DATA):
@@ -235,8 +235,8 @@ def main(today=None, root=DATA):
     if len(good) < MIN_DAYS:
         print(f"only {len(good)} good days for {year}-{month:02d}, keeping the calendar already on the page")
         old = OUT / "meta.json"
-        if old.exists() and last_check(root):
-            old.write_text(json.dumps({**json.loads(old.read_text()), "updated": last_check(root)}))
+        if old.exists() and last_check():
+            old.write_text(json.dumps({**json.loads(old.read_text()), "updated": last_check()}))
         return
     rows = build(days, good)
     size = cal.monthrange(year, month)[1]
@@ -245,7 +245,7 @@ def main(today=None, root=DATA):
         w.writeheader()
         w.writerows(rows)
     stamps = [r["scraped_at"] for d in days.values() for r in d]
-    updated = last_check(root) or datetime.fromisoformat(max(stamps)).date().isoformat()
+    updated = last_check() or datetime.fromisoformat(max(stamps)).date().isoformat()
     meta = {"month": f"{year}-{month:02d}", "days": size,
             "skip": [d for d in range(1, size + 1) if d not in good], "updated": updated, "source": "scraper"}
     (OUT / "meta.json").write_text(json.dumps(meta))

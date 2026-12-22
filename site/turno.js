@@ -10,7 +10,7 @@ const turno = (() => {
     unread: 'No tenemos el horario de ese día. Revísalo en COMAPA.',
   };
   const $ = (id) => document.getElementById(id);
-  let data = null, sel = null;
+  let data = null, sel = null, checked = null; // checked: the last good check, { t, hour: is the time known }
 
   // ---- Dates
   const clock = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Monterrey', hourCycle: 'h23',
@@ -29,6 +29,9 @@ const turno = (() => {
   const hour = (t) => `${Math.floor((t % DAY) / 60)}:${String(t % 60).padStart(2, '0')}`;
   const at = (t) => (hour(t).startsWith('1:') ? 'la ' : 'las ') + hour(t);
 
+  const ampm = (t) => `${Math.floor((t % DAY) / 60) % 12 || 12}:${String(t % 60).padStart(2, '0')} ${t % DAY < 720 ? 'a' : 'p'}. m.`;
+  const old = (now) => !checked || now - checked.t > 2 * DAY;
+
   // ---- What comes next for a colonia
   function timeline(c, now) {
     const today = dayOf(now), days = data.days.map(([iso, why]) => [dayNum(iso), why]);
@@ -43,7 +46,8 @@ const turno = (() => {
       if (broken.has(day)) return 'unread';
       const s = status.get(day) ?? (utc(day).getUTCDate() === 1 ? 'first' : 'unread');
       if (s === 'ok' || (s === 'partial' && listed.has(day))) return null;
-      return s === 'partial' ? 'no_list' : s;
+      if (s === 'first') return s;
+      return s === 'unread' || old(now) ? 'unread' : 'no_list'; // an old check can't say what COMAPA publishes today
     };
     // Shifts that touch are one turn: 22:00-24:00 and 0:00-8:00
     const turns = [];
@@ -123,11 +127,7 @@ const turno = (() => {
   const make = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text ?? ''; if (cls) e.className = cls; return e; };
   function message(why) {
     const s = make('span', MSG[why]);
-    if (why === 'unread') {
-      const a = make('a', 'COMAPA');
-      Object.assign(a, { href: SITE, target: '_blank', rel: 'noopener' });
-      s.replaceChildren(MSG[why].slice(0, -7), a, '.');
-    }
+    if (why === 'unread') s.replaceChildren(MSG[why].slice(0, -7), comapa('COMAPA'), '.');
     return s;
   }
   function nextDays(c, now) {
@@ -148,17 +148,23 @@ const turno = (() => {
     }));
     $('cm-note').textContent = note ?? (list.length > n ? `Hay ${list.length - n} más. Escribe más letras.` : '');
   }
+  const comapa = (text) => Object.assign(make('a', text), { href: SITE, target: '_blank', rel: 'noopener' });
   let shown = '';
   function render() {
+    const now = local(new Date()), since = checked && full(dayOf(checked.t)).split(' ').slice(1).join(' ');
+    $('cm-checked').textContent = checked ? `Revisado por última vez: ${since}${checked.hour ? `, ${ampm(checked.t)}` : ''}` : '';
     if (!sel) return;
-    const now = local(new Date()), today = dayOf(now), items = timeline(sel, now), h = headline(items[0], now), rest = following(items);
-    const state = JSON.stringify([sel.raw, sel.sector, h, rest, today]);
+    const today = dayOf(now), items = timeline(sel, now), h = headline(items[0], now), rest = following(items), late = old(now);
+    const state = JSON.stringify([late, sel.raw, sel.sector, h, rest, today]);
     if (state === shown) return; // so a screen reader doesn't repeat it every minute
     shown = state;
     $('cm-name').textContent = sel.name;
     $('cm-sector').textContent = `Sector ${sel.sector_name}`;
     if (h.text) $('cm-big').replaceChildren(h.text);
     else $('cm-big').replaceChildren(make('span', h.lead, 'lead'), ' ', message(h.why));
+    $('cm-stale').hidden = !late;
+    $('cm-stale').replaceChildren(checked ? `Ojo: no hemos podido revisar el horario desde el ${since}. Puede haber cambiado. ` : 'Ojo: no sabemos cuándo se revisó este horario. ',
+      comapa('Revísalo en COMAPA'), '.');
     $('cm-next-h').hidden = !rest.length;
     $('cm-next').replaceChildren(...rest.map((x) => {
       const day = x.missing ? x.day : dayOf(x.a), li = document.createElement('li');
@@ -213,17 +219,25 @@ const turno = (() => {
     setInterval(render, 3e4);
     document.addEventListener('visibilitychange', render);
   }
+  const json = async (file) => {
+    const r = await fetch(`data/${file}`, { cache: 'no-cache' });
+    if (!r.ok) throw new Error(`${file}: ${r.status}`);
+    return r.json();
+  };
+  // Before the first good check there is only a date: count from its start and show no time.
+  const lastCheck = () => json('last_check.json').then((c) => ({ t: local(new Date(c.checked_at)), hour: true }))
+    .catch(() => json('meta.json').then((m) => ({ t: dayNum(m.updated) * DAY, hour: false })))
+    .then((c) => Number.isFinite(c.t) ? c : null).catch(() => null);
   async function load() {
     try {
-      const r = await fetch('data/turns.json', { cache: 'no-cache' });
-      if (!r.ok) throw new Error(r.status);
-      data = await r.json();
+      [data, checked] = await Promise.all([json('turns.json'), lastCheck()]);
     } catch (e) {
       console.error('turns.json', e);
-      $('cm-note').replaceChildren('No se pudo cargar el horario. ', Object.assign(make('a', 'Revísalo en COMAPA'), { href: SITE }), '.');
+      $('cm-note').replaceChildren('No se pudo cargar el horario. ', comapa('Revísalo en COMAPA'), '.');
       return;
     }
     wire();
+    render();
     start(fromLink() ?? saved.get());
     if (!sel && $('cm-q').value) typed(); // typed while it was loading
   }

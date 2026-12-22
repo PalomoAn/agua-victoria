@@ -116,10 +116,11 @@ def test_updated_is_the_last_check_not_the_last_change(tmp_path, monkeypatch):
     write(data, 1, 31)  # every row was scraped on Jan 2
     build.main(date(2027, 1, 20), data)
     assert meta()["updated"] == "2027-01-02"  # no check recorded yet
-    (data / "checked.txt").write_text("2027-01-20\n")
+    check = tmp_path / "last_check.json"
+    check.write_text('{"checked_at": "2027-01-20T05:20:13-06:00"}')
     build.main(date(2027, 1, 20), data)
     assert meta()["updated"] == "2027-01-20"
-    (data / "checked.txt").write_text("2027-02-03\n")
+    check.write_text('{"checked_at": "2027-02-03T05:20:13-06:00"}')
     build.main(date(2027, 2, 3), data)  # February isn't loaded: January stays, the check date moves
     assert (meta()["month"], meta()["updated"]) == ("2027-01", "2027-02-03")
 

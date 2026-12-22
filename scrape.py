@@ -15,13 +15,14 @@ from pathlib import Path
 from urllib.parse import unquote
 from zoneinfo import ZoneInfo
 
-from playwright.sync_api import TimeoutError as PWTimeout
+from playwright.sync_api import Error as PWError
 from playwright.sync_api import sync_playwright
 
 URL = "https://tandeo.comapavictoria.gob.mx/"
 ENDPOINT = "solicitafechasectorcolonia"
 FIRST_DAY = date(2025, 11, 2)  # earliest list on the site, checked 2026-12-21
 TZ = ZoneInfo("America/Monterrey")
+LAST_CHECK = Path("site/data/last_check.json")  # the page's "Revisado por última vez"
 COLUMNS = ["query_date", "colonia", "sector", "horario", "scraped_at"]
 HOURS = re.compile(r"^\d{2}:\d{2}-\d{2}:\d{2}( ?/ ?\d{2}:\d{2}-\d{2}:\d{2})*$")
 
@@ -143,7 +144,7 @@ def run(days, out, url=URL, delay=3.0):
                         saved.append(day)
                         print(f"{day}  {len(rows)} rows")
                     break
-                except (ScrapeError, PWTimeout) as e:
+                except (ScrapeError, PWError) as e:
                     ready = False
                     print(f"{day}  attempt {attempt} failed: {str(e).splitlines()[0]}", file=sys.stderr)
                     time.sleep(delay * attempt)
@@ -186,11 +187,18 @@ def main():
     if not a.force:
         # today and later are always read again: COMAPA can still change them
         days = [d for d in days if d >= today or not path_for(a.out, d).exists()]
-    saved, empty, failed = run(days, a.out, a.url, a.delay)
+    # Near the end of the month, also look for the start of the next one. Extra: it can't fail the job.
+    extra = []
+    if not a.start and not a.end and today.day >= 28:
+        extra = [month_end + timedelta(n) for n in range(2, 8)]
+    saved, empty, failed = run(days + extra, a.out, a.url, a.delay)
     note_missing(a.out, saved, empty, failed)
-    # The page's "Actualizado el". Only a complete check counts, even if no schedule changed.
+    saved, failed = ([d for d in ds if d not in extra] for ds in (saved, failed))
+    # Only a complete check of this month counts, even if no schedule changed. On the 1st, today isn't in the
+    # list of days to ask for, so the rest of the month decides.
     if not a.start and not a.end and saved and not failed and today not in empty:
-        (a.out / "checked.txt").write_text(today.isoformat() + "\n")
+        stamp = datetime.now(TZ).isoformat(timespec="seconds")
+        LAST_CHECK.write_text(json.dumps({"checked_at": stamp}) + "\n", newline="\n")
     # An empty today means the site broke or stopped publishing: make the job go red.
     sys.exit(1 if failed or today in empty else 0)
 

@@ -38,7 +38,8 @@ python -m http.server -d site
 
 - **What updates daily:** the answer at the top ("¿Cuándo me toca?"), the month chart, the tank calculator, the colonia ranking and the search. **What doesn't:** the map, the comparison by date, the dam, supply, marginalisation and rain sections. Those are a snapshot from December 2026.
 - The page changes month once COMAPA has loaded at least 14 good days of it. Until then it keeps the old one, and says which.
-- "Actualizado el" is the date of the last complete check, kept in `data/checked.txt`. A failed run doesn't move it.
+- "Revisado por última vez" is the last complete check of this month, kept in `site/data/last_check.json`. A failed run doesn't move it, and after 48 hours the page shows a warning.
+- From the 28th on, the scraper also tries days 2 to 7 of the next month. If those fail, the run still counts.
 - **A missing day is not a day without water.** `site/data/turns.json` gives each one a reason (`first`, `no_list`, `partial`, `unread`) and the page says it. The reasons for days we asked for and didn't get are in `data/missing.json`.
 - **Sharing a colonia:** `#colonia=EL MIRADOR, COLONIA&sector=MIRADOR`. The address bar has the link after you choose one. The analytics script only sends the path, so it never sees the colonia.
 - **No 1st of the month.** The date code on COMAPA's page can't ask for it.

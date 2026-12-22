@@ -78,23 +78,70 @@ def test_unchanged_day_is_not_rewritten(tmp_path, site):
     assert f.read_bytes() == before
 
 
-@pytest.mark.parametrize("args, result, recorded", [
-    ([], "ok", True),
-    ([], "failed", False),
-    ([], "today empty", False),
-    (["--from", "2026-03-05", "--to", "2026-03-06"], "ok", False),
-])
-def test_only_a_complete_check_is_recorded(tmp_path, monkeypatch, args, result, recorded):
-    today = scrape.datetime.now(scrape.TZ).date()
-    outcome = {"ok": ([today], [], []), "failed": ([today], [], [today]), "today empty": ([date(2026, 3, 5)], [today], [])}[result]
-    monkeypatch.setattr(scrape, "run", lambda *_: outcome)
+def main_on(monkeypatch, tmp_path, now, answer, *args):
+    """Run main() with the clock at `now`. `answer(day)` is saved, empty or failed. Returns exit code and days asked."""
+    class Clock(scrape.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls.fromisoformat(now + "-06:00")
+
+    asked = []
+
+    def run(days, *_):
+        asked.extend(days)
+        return tuple([d for d in days if answer(d) == kind] for kind in ("saved", "empty", "failed"))
+    monkeypatch.setattr(scrape, "datetime", Clock)
+    monkeypatch.setattr(scrape, "run", run)
+    monkeypatch.setattr(scrape, "LAST_CHECK", tmp_path / "last_check.json")
     monkeypatch.setattr(sys, "argv", ["scrape.py", "--out", str(tmp_path), *args])
-    with pytest.raises(SystemExit):
+    with pytest.raises(SystemExit) as done:
         scrape.main()
-    f = tmp_path / "checked.txt"
-    assert f.exists() is recorded
-    if recorded:
-        assert f.read_text().strip() == today.isoformat()
+    return done.value.code, asked
+
+
+@pytest.mark.parametrize("args, bad, code, recorded", [
+    ([], None, 0, True),
+    ([], (22, "failed"), 1, False),
+    ([], (21, "empty"), 1, False),
+    (["--from", "2026-12-21", "--to", "2026-12-22"], None, 0, False),
+])
+def test_only_a_complete_check_is_recorded(tmp_path, monkeypatch, args, bad, code, recorded):
+    f = tmp_path / "last_check.json"
+    f.write_text("before")
+    got, _ = main_on(monkeypatch, tmp_path, "2026-12-21T05:20:13",
+                     lambda d: bad[1] if bad and d.day == bad[0] else "saved", *args)
+    assert got == code
+    assert f.read_text() == ('{"checked_at": "2026-12-21T05:20:13-06:00"}\n' if recorded else "before")
+
+
+@pytest.mark.parametrize("answer, code, recorded", [("saved", 0, True), ("failed", 1, False), ("empty", 0, False)])
+def test_january_1(tmp_path, monkeypatch, answer, code, recorded):
+    """The 1st can't be asked for, and that doesn't spoil a good run. With no January list at all nothing was
+    checked: a broken site looks the same, so the date stays."""
+    got, asked = main_on(monkeypatch, tmp_path, "2027-01-01T05:20:00", lambda d: answer)
+    assert asked == [date(2027, 1, d) for d in range(2, 32)]
+    assert got == code and (tmp_path / "last_check.json").exists() is recorded
+
+
+@pytest.mark.parametrize("next_month", ["saved", "empty", "failed"])
+def test_next_month_never_fails_the_run(tmp_path, monkeypatch, next_month):
+    got, asked = main_on(monkeypatch, tmp_path, "2026-12-28T05:20:00", lambda d: next_month if d.year == 2027 else "saved")
+    assert asked == [date(2026, 12, d) for d in range(28, 32)] + [date(2027, 1, d) for d in range(2, 8)]
+    assert got == 0 and (tmp_path / "last_check.json").exists()
+    why = {"empty": "no_list", "failed": "unread"}.get(next_month)
+    missing = tmp_path / "missing.json"
+    assert (json.loads(missing.read_text()) if missing.exists() else {}) == (
+        {f"2027-01-0{d}": why for d in range(2, 8)} if why else {})
+
+
+def test_next_month_alone_is_not_a_check(tmp_path, monkeypatch):
+    got, _ = main_on(monkeypatch, tmp_path, "2026-12-28T05:20:00", lambda d: "saved" if d.year == 2027 else "failed")
+    assert got == 1 and not (tmp_path / "last_check.json").exists()
+
+
+def test_a_dead_connection_is_a_failed_day_not_a_crash(tmp_path):
+    saved, _, failed = scrape.run([date(2026, 3, 5)], tmp_path, "http://127.0.0.1:9/", delay=0)
+    assert not saved and failed == [date(2026, 3, 5)]
 
 
 def test_missing_days_keep_their_reason(tmp_path):
