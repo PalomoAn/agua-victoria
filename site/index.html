@@ -40,6 +40,7 @@
 .av .n{font-size:58px;line-height:1;font-variant-numeric:tabular-nums}
 .av table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .av th{text-align:left;font-weight:600;font-size:14.5px}.av td,.av th{padding:9px 12px 9px 0;border-bottom:1px solid var(--r);vertical-align:top}
+.av .f{margin:8px 0 0}.av #fuentes ul{margin:0 0 14px;padding:0;list-style:none}.av #fuentes li{padding:9px 0;border-bottom:1px solid var(--r);overflow-wrap:anywhere}
 .av #line td:first-child{white-space:nowrap;font-weight:600}
 .av a{color:inherit;text-underline-offset:3px}
 .av summary{cursor:pointer;font-weight:600;padding:12px 0}
@@ -60,7 +61,8 @@
 <div><select id="pa" data-draw="pa" data-source="calendar" aria-label="Primera colonia"></select><div class="ch ga loading" data-draw="ga" data-source="calendar"></div></div>
 <div><select id="pb" data-draw="pb" data-source="calendar" aria-label="Segunda colonia"></select><div class="ch ga loading" data-draw="gb" data-source="calendar"></div></div>
 </div>
-<p class="q" style="margin-bottom:44px">Elige las dos colonias que quieras. Esto es lo programado; nadie publica cuánta agua llegó de verdad.<span data-draw="falta"></span> Actualizado el <span data-draw="upd">—</span>.</p>
+<p class="q f">Fuente: <a href="#fuentes">calendario de COMAPA</a></p>
+<p class="q" style="margin:8px 0 44px">Elige las dos colonias que quieras. Esto es lo programado; nadie publica cuánta agua llegó de verdad.<span data-draw="falta"></span> Actualizado el <span data-draw="upd">—</span>.</p>
 
 <section id="tinaco" data-embeddable>
 <style>
@@ -91,6 +93,7 @@
 <p data-v="no" hidden>El tinaco se vaciaría <span data-draw="tdry">—</span> después de que se va el agua. Para aguantar necesitas guardar esos <span data-draw="tneed">—</span> litros o bajar a <b data-draw="tcut">—</b> litros por persona al día.</p>
 <p data-v="nada" hidden>COMAPA no le marca ni una hora de agua en <span data-draw="mcorto">—</span>. Puede ser un error de su calendario, así que confírmalo con ellos.</p>
 <div class="ch tk loading" data-draw="tk" data-source="calendar"></div>
+<p class="q f">Fuente: <a href="#fuentes">calendario de COMAPA</a></p>
 <p class="q" style="margin-top:12px">Supone que el tinaco se llena por completo en cada turno y que gastan parejo todo el día. Si el agua llega con poca presión, te va a durar menos.</p>
 </div></div>
 </section>
@@ -100,6 +103,7 @@
 <p>Cada línea es una colonia y su altura son las horas de agua por semana. <span data-draw="under24" data-source="cal_stats" data-field="under24" data-row="0">—</span> reciben 24 horas o menos. <span data-draw="notdaily" data-source="cal_stats" data-field="notdaily" data-row="0">—</span> pasan al menos un día a la semana sin agua.</p>
 <style>.av .bars{min-height:300px}</style>
 <div class="ch bars loading" data-draw="bars" data-source="calendar"></div>
+<p class="q f">Fuente: <a href="#fuentes">calendario de COMAPA</a></p>
 </section>
 
 <section id="map" data-embeddable>
@@ -110,14 +114,15 @@
 <select id="mv" aria-label="Qué muestra el mapa"><option value="week">Horas por semana, dic 2026</option><option value="day">Horas por día, según la fecha</option></select>
 <label class="ms" hidden><input id="mi" type="range" min="0" max="7" value="0" step="1" aria-label="Fecha"><b data-draw="mdate" data-source="history" data-field="date">—</b></label>
 <p class="q" style="margin-top:16px">Se pudieron ubicar <span data-draw="placed" data-source="map_stats" data-field="placed" data-row="0">—</span> colonias. En las zonas grises no se ubicó ninguna. Un código postal puede mezclar horarios muy distintos, así que revisa su rango. La vista por fecha no incluye los sectores con horario rotativo.</p>
-</div><div class="ch mp loading" data-draw="mapc" data-source="map_areas"></div></div>
+</div><div><div class="ch mp loading" data-draw="mapc" data-source="map_areas"></div><p class="q f">Fuente: <a href="#fuentes">calendario de COMAPA y mexico-geojson</a></p></div></div>
 </section>
 
 <section id="dam" data-embeddable>
 <h2 id="dam-h">La presa se recuperó del 8% de 2024, pero el tandeo sigue</h2>
 <p>Presa Vicente Guerrero desde 1991, como porcentaje de su capacidad ordinaria. En rojo, los periodos con tandeo reportado desde 2022.</p>
 <div class="ch loading" data-draw="damc" data-source="dam_monthly" style="min-height:340px"></div>
-<p class="q" style="margin-top:12px">Lecturas diarias de CONAGUA hasta diciembre de 2024; de enero de 2025 a mayo de 2026, un reporte estatal por mes. En junio de 2024 se anunció el fin del tandeo y para marzo de 2025 ya estaba de vuelta. No se encontraron las fechas exactas.</p>
+<p class="q f">Fuente: <a href="#fuentes">CONAGUA y reportes del estado</a></p>
+<p class="q" style="margin-top:12px">Hasta diciembre de 2024 es el promedio de lecturas diarias; de enero de 2025 a mayo de 2026, una sola lectura por mes. En junio de 2024 se anunció el fin del tandeo y para marzo de 2025 ya estaba de vuelta. No se encontraron las fechas exactas.</p>
 </section>
 
 <section id="supply" data-embeddable>
@@ -125,8 +130,8 @@
 <h2 id="supply-h">Dos tercios del agua llegan por un solo tubo</h2>
 <p>El acueducto que viene de la presa pasó de aportar el <span data-draw="share0" data-source="share" data-field="first" data-row="0">—</span> del agua de la ciudad en 2000 al <span data-draw="share" data-source="share" data-field="last" data-row="0">—</span> en 2022.</p>
 <p id="pipe">Con la presa al <span data-draw="d0" data-source="aqueduct_vs_dam" data-field="dam_pct" data-row="0">—</span> llevaba <span data-draw="a0" data-source="aqueduct_vs_dam" data-field="aqueduct_lps" data-row="0">—</span> litros por segundo. Con la presa al <span data-draw="d1" data-source="aqueduct_vs_dam" data-field="dam_pct" data-row="1">—</span>, apenas <span data-draw="a1" data-source="aqueduct_vs_dam" data-field="aqueduct_lps" data-row="1">—</span>. La ciudad necesita unos 1,700.</p>
-<p class="q">Una presa casi vacía sí afecta: cerca de un tercio del agua que se perdió de 2021 a 2022 fue del acueducto. Promedios anuales en litros por segundo, del estudio estatal para la segunda línea.</p>
-</div><div class="ch loading" data-draw="supc" data-source="supply" style="min-height:340px"></div></div>
+<p class="q">Una presa casi vacía sí afecta: cerca de un tercio del agua que se perdió de 2021 a 2022 fue del acueducto. Promedios anuales en litros por segundo.</p>
+</div><div><div class="ch loading" data-draw="supc" data-source="supply" style="min-height:340px"></div><p class="q f">Fuente: <a href="#fuentes">estudio del acueducto</a></p></div></div>
 </section>
 
 <section id="line" data-embeddable>
@@ -140,35 +145,49 @@
 <select id="hc" data-draw="hc" data-source="calendar" aria-label="Tu colonia"></select>
 <p style="font-weight:600;margin-top:16px" data-draw="hs" data-source="colonia_months">—</p>
 <p class="q">Son horas publicadas por COMAPA, no agua medida. Si falta un mes, la línea se corta: no hay datos de ese mes.</p></div>
-<div class="ch loading" data-draw="hg" data-source="colonia_months" style="min-height:240px"></div></div>
+<div><div class="ch loading" data-draw="hg" data-source="colonia_months" style="min-height:240px"></div><p class="q f">Fuente: <a href="#fuentes">calendario de COMAPA</a></p></div></div>
 </section>
 
 <section id="change" data-embeddable>
 <div class="side"><div><h2 id="change-h">Horas de agua por día, de noviembre de 2025 a hoy</h2>
 <p>Promedio de horas programadas para el día en las mismas 309 colonias, en ocho martes.</p>
 <p class="q">No incluye los sectores con horario rotativo. El sitio de COMAPA no tiene nada anterior a noviembre de 2025.</p></div>
-<div class="ch loading" data-draw="chgc" data-source="history"></div></div>
+<div><div class="ch loading" data-draw="chgc" data-source="history"></div><p class="q f">Fuente: <a href="#fuentes">calendario de COMAPA</a></p></div></div>
 </section>
 
 <section id="equity" data-embeddable>
 <div class="side"><div><h2 id="equity-h">Horas de agua y marginación</h2>
 <p>Mediana de horas por semana, con las colonias agrupadas según el índice de marginación 2020 de CONAPO. No se ve una relación clara.</p>
 <p class="q">Podría haber una relación débil que estos datos no alcanzan a mostrar. Siete de las diez colonias más marginadas no aparecen por nombre en el calendario, así que esto dice poco sobre ellas.</p></div>
-<div class="ch loading" data-draw="eqc" data-source="equity" style="min-height:220px"></div></div>
+<div><div class="ch loading" data-draw="eqc" data-source="equity" style="min-height:220px"></div><p class="q f">Fuente: <a href="#fuentes">calendario de COMAPA y CONAPO</a></p></div></div>
 </section>
 
 <section id="forecast" data-embeddable>
 <div class="side"><div><h2 id="forecast-h">¿La lluvia predice el agua de La Peñita?</h2>
 <p>Caudal anual de los manantiales de La Peñita contra un modelo de lluvia que nunca vio el año que intentaba adivinar. En promedio falla por <span data-draw="mae" data-source="fc_err" data-field="model" data-row="0">—</span> litros por segundo. Suponer siempre un año promedio falla por <span data-draw="mae0" data-source="fc_err" data-field="average" data-row="0">—</span>.</p>
 <p class="q">Solo funciona por año. Mes a mes, entre 2024 y 2026, los errores fueron unas tres veces mayores.</p></div>
-<div class="ch loading" data-draw="fcc" data-source="forecast"></div></div>
+<div><div class="ch loading" data-draw="fcc" data-source="forecast"></div><p class="q f">Fuente: <a href="#fuentes">estudio del acueducto (caudal)</a></p></div></div>
 </section>
 
 <section id="find">
 <h2 id="find-h">Busca tu colonia</h2>
 <input id="q" type="search" placeholder="Nombre o sector" aria-label="Buscar colonia o sector" style="max-width:420px">
 <div class="tw"><table data-source="calendar" data-row-key="id"><thead><tr><th data-field="name">Colonia</th><th data-field="horario">Horario</th><th data-field="days_per_week">Días por semana</th><th data-field="hours_per_week">Horas por semana</th></tr></thead><tbody data-draw="rows"></tbody></table></div>
-<p class="q" style="margin-top:18px">Calendario del sitio de COMAPA Victoria, actualizado el <span data-draw="upd">—</span>. El mapa y las comparaciones de más abajo son una foto de diciembre de 2026. Fuera de la zona horaria de México, el sitio pide un día equivocado; aquí ya está corregido. Los niveles de la presa son lecturas diarias de CONAGUA hasta 2024 y, después, reportes del estado y de la prensa. Hay poca información sobre los tandeos anteriores a 2022.</p>
+<p class="q" style="margin-top:18px">El mapa y las comparaciones son una foto de diciembre de 2026. Fuera de la zona horaria de México, el sitio de COMAPA pide un día equivocado; aquí ya está corregido. Hay poca información sobre los tandeos anteriores a 2022.</p>
+</section>
+
+<section id="fuentes">
+<h2 id="fuentes-h">Fuentes</h2>
+<ul>
+<li><b>Horarios del tandeo:</b> COMAPA Victoria, <a href="https://tandeo.comapavictoria.gob.mx/" target="_blank" rel="noopener">calendario de tandeo</a>.</li>
+<li><b>Niveles de la presa hasta 2024:</b> CONAGUA, a través de <a href="https://github.com/lapanquecita/conagua-presas" target="_blank" rel="noopener">conagua-presas</a> (MIT).</li>
+<li><b>Niveles de la presa, 2025 y 2026:</b> reportes semanales de la Secretaría de Recursos Hidráulicos de Tamaulipas, con datos de CONAGUA. El último usado es el <a href="https://www.tamaulipas.gob.mx/recursoshidraulicos/wp-content/uploads/sites/24/2026/05/almacenamiento-presas-y-embalses-28-05-2026.pdf" target="_blank" rel="noopener">del 28 de mayo de 2026 (PDF)</a>.</li>
+<li><b>Agua por fuente, 2000 a 2022:</b> datos de COMAPA en el <a href="https://finanzas.tamaulipas.gob.mx/uploads/2026/proyecto-analisis-costo-beneficio/01/ACB_Acueducto_GV.pdf" target="_blank" rel="noopener">análisis costo-beneficio del acueducto (PDF)</a>, publicado por la Secretaría de Finanzas de Tamaulipas.</li>
+<li><b>Litros del acueducto según el nivel de la presa:</b> notas de prensa de <a href="https://www.posta.com.mx/mexico/presa-vicente-guerrero-baja-al-9-3-por-ciento/vl1550463" target="_blank" rel="noopener">POSTA, marzo de 2024</a>, y <a href="https://www.nmas.com.mx/tamaulipas/clima/nivel-agua-de-presa-vicente-guerrero-sube-tras-lluvias-pero-continuan-tandeos-en-ciudad-victoria/" target="_blank" rel="noopener">N+, julio de 2025</a>.</li>
+<li><b>Marginación:</b> CONAPO, <a href="https://www.gob.mx/conapo/documentos/indices-de-marginacion-2020-284372" target="_blank" rel="noopener">índices de marginación 2020</a>.</li>
+<li><b>Mapa:</b> límites de los códigos postales de <a href="https://github.com/open-mexico/mexico-geojson" target="_blank" rel="noopener">mexico-geojson</a> (MIT), con datos de SEPOMEX.</li>
+</ul>
+<p><a href="https://github.com/PalomoAn/agua-victoria" target="_blank" rel="noopener">El código y los datos están en GitHub</a>.</p>
 </section>
 </div>
 <div class="bar" id="firma"><div style="justify-content:flex-start"><a href="https://www.elmyutant.dev" target="_blank" rel="noopener"><svg role="img" aria-label="Firma eM de elMyutant" style="width:108px;height:90px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 45" shape-rendering="crispEdges"><path fill="#eadfcb" d="M22 3h2v1h-2zM33 3h2v1h-2zM44 3h2v1h-2zM21 4h4v1h-4zM32 4h4v1h-4zM43 4h4v1h-4zM20 5h6v1h-6zM31 5h6v1h-6zM42 5h6v1h-6zM19 6h8v1h-8zM30 6h8v1h-8zM41 6h8v1h-8zM18 7h9v1h-9zM29 7h9v1h-9zM40 7h9v1h-9zM17 8h3v1h-3zM22 8h5v1h-5zM28 8h3v1h-3zM33 8h5v1h-5zM39 8h3v1h-3zM44 8h5v1h-5zM12 9h3v1h-3zM22 9h8v1h-8zM33 9h8v1h-8zM44 9h5v1h-5zM10 10h6v1h-6zM22 10h5v1h-5zM33 10h5v1h-5zM44 10h5v1h-5zM8 11h9v1h-9zM22 11h5v1h-5zM33 11h5v1h-5zM44 11h5v1h-5zM6 12h11v1h-11zM22 12h5v1h-5zM33 12h5v1h-5zM44 12h5v1h-5zM4 13h13v1h-13zM22 13h5v1h-5zM33 13h5v1h-5zM44 13h5v1h-5zM4 14h5v1h-5zM12 14h5v1h-5zM22 14h5v1h-5zM33 14h5v1h-5zM44 14h5v1h-5zM4 15h5v1h-5zM12 15h5v1h-5zM22 15h5v1h-5zM33 15h5v1h-5zM44 15h5v1h-5zM4 16h5v1h-5zM12 16h5v1h-5zM22 16h5v1h-5zM33 16h5v1h-5zM44 16h5v1h-5zM4 17h5v1h-5zM12 17h5v1h-5zM33 17h5v1h-5zM44 17h5v1h-5zM4 18h5v1h-5zM11 18h5v1h-5zM23 18h7v1h-7zM34 18h4v1h-4zM44 18h5v1h-5zM4 19h5v1h-5zM10 19h5v1h-5zM20 19h13v1h-13zM36 19h2v1h-2zM44 19h5v1h-5zM4 20h10v1h-10zM18 20h4v1h-4zM31 20h4v1h-4zM44 20h5v1h-5zM4 21h8v1h-8zM16 21h3v1h-3zM24 21h5v1h-5zM34 21h3v1h-3zM44 21h5v1h-5zM4 22h5v1h-5zM15 22h2v1h-2zM23 22h3v1h-3zM27 22h3v1h-3zM36 22h2v1h-2zM44 22h5v1h-5zM4 23h5v1h-5zM14 23h2v1h-2zM23 23h3v1h-3zM27 23h3v1h-3zM37 23h2v1h-2zM44 23h5v1h-5zM4 24h5v1h-5zM14 24h2v1h-2zM23 24h3v1h-3zM27 24h3v1h-3zM37 24h2v1h-2zM44 24h5v1h-5zM4 25h5v1h-5zM14 25h2v1h-2zM23 25h3v1h-3zM27 25h3v1h-3zM37 25h2v1h-2zM44 25h5v1h-5zM4 26h5v1h-5zM15 26h2v1h-2zM23 26h3v1h-3zM27 26h3v1h-3zM36 26h2v1h-2zM44 26h5v1h-5zM4 27h5v1h-5zM16 27h3v1h-3zM24 27h5v1h-5zM34 27h3v1h-3zM44 27h5v1h-5zM4 28h5v1h-5zM18 28h4v1h-4zM31 28h4v1h-4zM44 28h5v1h-5zM4 29h5v1h-5zM20 29h13v1h-13zM36 29h2v1h-2zM44 29h5v1h-5zM4 30h5v1h-5zM23 30h7v1h-7zM34 30h4v1h-4zM44 30h5v1h-5zM4 31h5v1h-5zM33 31h5v1h-5zM44 31h5v1h-5zM4 32h5v1h-5zM22 32h5v1h-5zM33 32h5v1h-5zM44 32h5v1h-5zM4 33h6v1h-6zM22 33h5v1h-5zM33 33h5v1h-5zM44 33h5v1h-5zM4 34h8v1h-8zM22 34h5v1h-5zM33 34h5v1h-5zM44 34h5v1h-5zM4 35h11v1h-11zM22 35h5v1h-5zM33 35h5v1h-5zM44 35h5v1h-5zM5 36h11v1h-11zM22 36h5v1h-5zM33 36h5v1h-5zM44 36h5v1h-5zM6 37h9v1h-9zM21 37h7v1h-7zM32 37h7v1h-7zM43 37h7v1h-7zM7 38h6v1h-6zM22 38h6v1h-6zM33 38h6v1h-6zM44 38h6v1h-6zM8 39h2v1h-2zM23 39h4v1h-4zM34 39h4v1h-4zM45 39h4v1h-4zM24 40h2v1h-2zM35 40h2v1h-2zM46 40h2v1h-2z"/></svg></a><p style="flex:1 1 260px">Hecho en Ciudad Victoria por <a href="https://www.elmyutant.dev" target="_blank" rel="noopener" style="display:inline">elMyutant</a>.<br>Proyecto independiente, sin relación con COMAPA.</p></div></div>
