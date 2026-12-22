@@ -36,9 +36,11 @@ python -m http.server -d site
 
 ## Good to know
 
-- **What updates daily:** the month chart, the tank calculator, the colonia ranking and the search. **What doesn't:** the map, the comparison by date, the dam, supply, marginalisation and rain sections. Those are a snapshot from December 2026.
+- **What updates daily:** the answer at the top ("¿Cuándo me toca?"), the month chart, the tank calculator, the colonia ranking and the search. **What doesn't:** the map, the comparison by date, the dam, supply, marginalisation and rain sections. Those are a snapshot from December 2026.
 - The page changes month once COMAPA has loaded at least 14 good days of it. Until then it keeps the old one, and says which.
 - "Actualizado el" is the date of the last complete check, kept in `data/checked.txt`. A failed run doesn't move it.
+- **A missing day is not a day without water.** `site/data/turns.json` gives each one a reason (`first`, `no_list`, `partial`, `unread`) and the page says it. The reasons for days we asked for and didn't get are in `data/missing.json`.
+- **Sharing a colonia:** `#colonia=EL MIRADOR, COLONIA&sector=MIRADOR`. The address bar has the link after you choose one. The analytics script only sends the path, so it never sees the colonia.
 - **No 1st of the month.** The date code on COMAPA's page can't ask for it.
 - The scraper uses the page like a visitor would. The API behind it needs a key that belongs to COMAPA's site, so this doesn't call it directly.
 - A day is never saved if the row count doesn't match the page's own heading.
@@ -51,10 +53,11 @@ python -m http.server -d site
 | Path | What |
 |---|---|
 | `scrape.py` | Reads COMAPA's calendar, one CSV per day |
-| `build.py` | Turns a month of days into one row per colonia |
+| `build.py` | Turns a month of days into one row per colonia, and the coming days into `turns.json` |
 | `site/index.html`, `site/app.js` | The page and its charts |
+| `site/turno.js` | "¿Cuándo me toca?": the search and the answer |
 | `site/dash.js` | Loads the data files and redraws |
-| `tests/` | Run against a local copy of COMAPA's page behaviour, not the real site |
+| `tests/` | Run against a local copy of COMAPA's page behaviour, not the real site. `test_turno.py` opens the page with a fixed clock |
 
 ## Credits
 

@@ -6,6 +6,7 @@
 """
 import argparse
 import csv
+import json
 import re
 import sys
 import time
@@ -107,6 +108,18 @@ def save(out, day, rows):
     tmp.replace(p)
 
 
+def note_missing(out, saved, empty, failed):
+    """Why a day has no CSV: COMAPA had no list, or we couldn't read it. The page says which."""
+    p = out / "missing.json"
+    old = json.loads(p.read_text()) if p.exists() else {}
+    new = {**old, **{d.isoformat(): "no_list" for d in empty}, **{d.isoformat(): "unread" for d in failed}}
+    for d in saved:
+        new.pop(d.isoformat(), None)
+    if new != old:
+        out.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(new, indent=1, sort_keys=True) + "\n", newline="\n")
+
+
 def run(days, out, url=URL, delay=3.0):
     saved, empty, failed = [], [], []
     with sync_playwright() as pw:
@@ -174,6 +187,7 @@ def main():
         # today and later are always read again: COMAPA can still change them
         days = [d for d in days if d >= today or not path_for(a.out, d).exists()]
     saved, empty, failed = run(days, a.out, a.url, a.delay)
+    note_missing(a.out, saved, empty, failed)
     # The page's "Actualizado el". Only a complete check counts, even if no schedule changed.
     if not a.start and not a.end and saved and not failed and today not in empty:
         (a.out / "checked.txt").write_text(today.isoformat() + "\n")

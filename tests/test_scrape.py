@@ -95,3 +95,10 @@ def test_only_a_complete_check_is_recorded(tmp_path, monkeypatch, args, result, 
     assert f.exists() is recorded
     if recorded:
         assert f.read_text().strip() == today.isoformat()
+
+
+def test_missing_days_keep_their_reason(tmp_path):
+    d = [date(2027, 1, n) for n in range(2, 6)]
+    scrape.note_missing(tmp_path, [], d[:2], [d[2]])
+    scrape.note_missing(tmp_path, [d[0]], [], [d[1]])
+    assert json.loads((tmp_path / "missing.json").read_text()) == {"2027-01-03": "unread", "2027-01-04": "unread"}

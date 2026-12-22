@@ -27,6 +27,10 @@ const pick={pa:'EL MIRADOR, COLONIA',pb:'EL PALMAR, COLONIA'},drawAll=()=>['pa',
 ['pa','pb'].forEach(k=>dash.draw(k,(el)=>{const d=dash.data('calendar');if(d.status!=='ok'){el.replaceChildren();return}
  const L=[...d.data].sort((a,b)=>a.name.localeCompare(b.name,'es'));if(!L.some(r=>r.id===pick[k]))pick[k]=(d.data.find(r=>r.colonia_raw===pick[k])||L[0]).id;
  el.replaceChildren(...L.map(r=>new Option(r.name,r.id)));el.value=pick[k];el.onchange=()=>{pick[k]=el.value;drawAll()}}));
+// The pickers follow the colonia chosen at the top (turno.js), once per choice, so they can still be changed by hand.
+let seguida=null;const seguir=()=>{const c=turno.current,d=dash.data('calendar');if(!c||c===seguida||d.status!=='ok')return false;seguida=c;
+ const r=d.data.find(r=>r.colonia_raw===c.raw&&r.sector===c.sector)||d.data.find(r=>r.colonia_raw===c.raw);if(r)pick.pa=r.id;return !!r};
+dash.onData(seguir);document.addEventListener('colonia',()=>{if(seguir())drawAll()});
 const chosen=(rows,k)=>rows.find(r=>r.id===pick[k])||rows.find(r=>r.colonia_raw===pick[k]);
 const slots=r=>(r.slots||'').split('|').filter(Boolean).map(x=>{const [d,h]=x.split('@'),[a,b]=h.split('-').map(Number);return {d:d.split(',').map(Number),a,b}});
 [['ga','pa'],['gb','pb']].forEach(([n,k])=>dash.draw(n,(el)=>{const d=dash.data('calendar'),r=d.status==='ok'?chosen(d.data,k):null,w0=el.clientWidth||400;

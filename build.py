@@ -1,7 +1,8 @@
-"""Turn the scraped days in data/ into what the page reads: site/data/calendar.csv, meta.json
-and colonia_months.csv.
+"""Turn the scraped days in data/ into what the page reads: site/data/calendar.csv, meta.json,
+colonia_months.csv and turns.json.
 
 If there isn't enough of a month yet, the calendar already in site/data stays as it is.
+turns.json is written every time.
 """
 import calendar as cal
 import csv
@@ -9,7 +10,7 @@ import json
 import re
 import statistics
 from collections import Counter, defaultdict
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 DATA, OUT = Path("data"), Path("site/data")
@@ -145,6 +146,78 @@ def write_history(root=DATA):
     print(f"history: {len(rows)} colonias, {len(cols)} months, skipped {dropped} rows with an unreadable schedule")
 
 
+def turns(today, root=DATA):
+    """Every colonia's shifts from yesterday on, for "¿Cuándo me toca?".
+
+    Each day carries a status, so the page never takes a missing day for a day without water:
+      ok       full list: a colonia that isn't in it has no water that day
+      partial  half-loaded list: only the colonias in it are known
+      first    the 1st of a month, COMAPA's page can't be asked for it
+      no_list  we asked and COMAPA had no list (data/missing.json, written by scrape.py)
+      unread   we asked and couldn't read it, or never asked
+    A colonia's own "unread" days are the ones where its row has a time missing, like '01:00-'.
+    """
+    files = {date.fromisoformat(p.stem): p for p in root.glob("*/*.csv")}
+    note = root / "missing.json"
+    missing = {date.fromisoformat(d): why for d, why in json.loads(note.read_text()).items()} if note.exists() else {}
+    start = today - timedelta(1)  # a shift can start last night
+    next_month = (today.replace(day=28) + timedelta(4)).replace(day=1)
+    window = [start]
+    while window[-1] < max([next_month.replace(day=7), *files, *missing]):
+        window.append(window[-1] + timedelta(1))
+
+    def read(d):
+        with files[d].open(encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+    # Compared with recent weeks, not with its own month: the first days of a new one could all be half loaded.
+    recent = sorted(d for d in files if d <= today)[-28:] or list(files)
+    usual = statistics.median(len(read(d)) for d in recent) if recent else 0
+    # One row per colonia, or one per sector if a month lists it under two. A sector change between months isn't a split.
+    twice = set()
+    for year, month in {(d.year, d.month) for d in [*window, *recent]}:
+        days = read_month(year, month, root)
+        twice |= split_colonias(days, days)
+
+    status, found = [], {}
+
+    def entry(r):
+        key = (r["colonia"], r["sector"] if r["colonia"] in twice else "")
+        return found.setdefault(key, {"sector": r["sector"], "turns": defaultdict(set), "unread": set()})
+    # Everyone listed lately, so a half-loaded or missing list doesn't take a colonia out of the search.
+    for d in reversed(recent):
+        for r in read(d):
+            entry(r)
+    for i, d in enumerate(window):
+        if d not in files:
+            status.append([d.isoformat(), "first" if d.day == 1 else missing.get(d, "unread")])
+            continue
+        rows = read(d)
+        status.append([d.isoformat(), "ok" if len(rows) >= usual * 0.6 else "partial"])
+        for r in rows:
+            c = entry(r)
+            if not readable(r["horario"]):
+                c["unread"].add(i)
+                continue
+            for part in r["horario"].split("/"):
+                if "-" in part:
+                    s, e = hours(part)
+                    c["turns"][round(s * 60), round(e * 60)].add(i)
+    colonias = []
+    for (raw, _), c in sorted(found.items()):
+        sector = c["sector"]
+        row = {"raw": raw, "sector": sector, "name": pretty(raw), "sector_name": pretty(sector),
+               "turns": [[s, e, sorted(ds)] for (s, e), ds in sorted(c["turns"].items())]}  # minutes, days by position
+        colonias.append({**row, "unread": sorted(c["unread"])} if c["unread"] else row)
+    return {"days": status, "colonias": colonias}
+
+
+def write_turns(today, root=DATA):
+    data = turns(today, root)
+    (OUT / "turns.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    gaps = [f"{d} {why}" for d, why in data["days"] if why != "ok"]
+    print(f"turns: {len(data['colonias'])} colonias, days without a full list: {', '.join(gaps) or 'none'}")
+
+
 def last_check(root=DATA):
     """Date of the last complete scrape, written by scrape.py. None before the first one."""
     p = root / "checked.txt"
@@ -155,6 +228,7 @@ def main(today=None, root=DATA):
     today = today or date.today()
     year, month = today.year, today.month
     write_history(root)
+    write_turns(today, root)
     days = read_month(year, month, root)
     drop_unreadable(days)
     good = good_days(days)

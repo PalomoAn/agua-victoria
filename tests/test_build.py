@@ -122,3 +122,25 @@ def test_updated_is_the_last_check_not_the_last_change(tmp_path, monkeypatch):
     (data / "checked.txt").write_text("2027-02-03\n")
     build.main(date(2027, 2, 3), data)  # February isn't loaded: January stays, the check date moves
     assert (meta()["month"], meta()["updated"]) == ("2027-01", "2027-02-03")
+
+
+def test_turns_say_why_a_day_is_missing(tmp_path):
+    """A new month with two half-loaded days must not look complete."""
+    def day(d, names, month="2026-12", horario="06:00-10:00"):
+        p = tmp_path / month[:4] / f"{month}-{d:02d}.csv"
+        p.parent.mkdir(exist_ok=True)
+        lines = [f'{month}-{d:02d},"{n}",{"S" if month == "2026-12" else "OTRO"},{horario},x' for n in names]
+        p.write_text("\n".join(["query_date,colonia,sector,horario,scraped_at", *lines]), encoding="utf-8")
+    names = [f"C{i}, COLONIA" for i in range(10)]
+    for d in range(2, 32):
+        day(d, names)
+    day(30, names, horario="01:00-")
+    day(2, names[:3], "2027-01")
+    day(3, names[:3], "2027-01")
+    (tmp_path / "missing.json").write_text('{"2027-01-04": "no_list", "2027-01-05": "unread"}')
+    out = build.turns(date(2026, 12, 30), tmp_path)
+    assert out["days"] == [["2026-12-29", "ok"], ["2026-12-30", "ok"], ["2026-12-31", "ok"], ["2027-01-01", "first"],
+                           ["2027-01-02", "partial"], ["2027-01-03", "partial"], ["2027-01-04", "no_list"],
+                           ["2027-01-05", "unread"], ["2027-01-06", "unread"], ["2027-01-07", "unread"]]
+    assert len(out["colonias"]) == 10  # a new sector in January is still the same colonia
+    assert out["colonias"][0]["turns"] == [[360, 600, [0, 2, 4, 5]]] and out["colonias"][0]["unread"] == [1]
