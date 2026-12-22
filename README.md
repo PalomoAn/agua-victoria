@@ -57,6 +57,7 @@ python -m http.server -d site
 | `build.py` | Turns a month of days into one row per colonia, and the coming days into `turns.json` |
 | `site/index.html`, `site/app.js` | The page and its charts |
 | `site/turno.js` | "¿Cuándo me toca?": the search and the answer |
+| `site/style.css` | All the page's CSS |
 | `site/dash.js` | Loads the data files and redraws |
 | `tests/` | Run against a local copy of COMAPA's page behaviour, not the real site. `test_turno.py` opens the page with a fixed clock |
 

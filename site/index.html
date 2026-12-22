@@ -8,61 +8,14 @@
 <meta property="og:title" content="¿A qué hora llega el agua?">
 <meta property="og:description" content="Horarios del tandeo en Ciudad Victoria, colonia por colonia.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<style>body{margin:0;background:#f3ebdc}:root{--sans:system-ui,sans-serif}</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="page">
-<style>
-@font-face{font-family:"PO";font-weight:400;font-display:swap;src:url(fonts/pirata.woff2) format("woff2")}
-@font-face{font-family:"BC";font-weight:600;font-display:swap;src:url(fonts/bc600.woff2) format("woff2")}
-@font-face{font-family:"BA";font-weight:400;font-display:swap;src:url(fonts/b400.woff2) format("woff2")}
-@font-face{font-family:"BA";font-weight:600;font-display:swap;src:url(fonts/b600.woff2) format("woff2")}
-.av{--w:#1c74c8;--s:#86b9e8;--x:#b0123a;--color-fg:#0b0610;--color-bg:#f3ebdc;--color-fg-muted:#5b4f63;--soft:#5b4f63;--grid:#0b061018;color-scheme:light;--g:#8d959c;--e:color-mix(in srgb,var(--color-fg) 9%,transparent);--r:color-mix(in srgb,var(--color-fg) 28%,transparent);background:var(--color-bg);font:400 17px/1.5 "BA",var(--sans);color:var(--color-fg)}
-
-.av .in{max-width:1180px;margin:0 auto;padding:34px 24px 10px}
-.av .bar{background:#0b0610;color:#eadfcb}.av .bar>div{max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px 28px;flex-wrap:wrap}.av .bar svg{image-rendering:pixelated;max-width:100%}.av .bar a{color:#eadfcb;display:block}.av .bar p{margin:0}.av .bar a:focus-visible{outline:3px solid #ff5d8f;outline-offset:4px}
-.av *{box-sizing:border-box;min-width:0}
-.av h1,.av h2,.av .n{font-family:"BC","Arial Narrow",var(--sans);font-weight:600}
-.av h1{font-family:"PO","BC",serif;font-weight:400;font-size:clamp(50px,8.6vw,104px);line-height:1.04;margin:4px 0 14px;max-width:13ch;text-wrap:balance}
-.av h2{font-size:clamp(25px,3.2vw,34px);line-height:1.04;margin:0 0 10px;text-wrap:balance}
-.av p{margin:0 0 12px;max-width:60ch}
-.av .q{font-size:14.5px;line-height:1.45;color:var(--color-fg-muted)}
-.av section{padding:22px 0 46px;border-top:3px solid var(--color-fg)}
-.av .side{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr);gap:12px 44px}
-.av .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 44px}
-.av svg{display:block;width:100%}.av svg text{font:400 13.5px "BA",var(--sans);fill:var(--soft)}
-.av svg .k{font-weight:600;fill:var(--color-fg)}
-.av .ch{position:relative;min-height:260px}
-.av .tip{position:absolute;pointer-events:none;background:var(--color-fg);color:var(--color-bg);padding:5px 9px;font-size:14px;line-height:1.35;white-space:nowrap;z-index:2}
-.av select,.av input[type=search]{font:600 17px "BA",sans-serif;height:46px;width:100%;color:var(--color-fg);background-color:transparent;border:0;border-bottom:2px solid var(--color-fg);border-radius:0;padding:0 26px 0 0}
-.av select option{color:#111;background:#fff}
-.av select:focus-visible,.av input:focus-visible,.av summary:focus-visible{outline:3px solid var(--x);outline-offset:3px}
-.av .n{font-size:58px;line-height:1;font-variant-numeric:tabular-nums}
-.av table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.av th{text-align:left;font-weight:600;font-size:14.5px}.av td,.av th{padding:9px 12px 9px 0;border-bottom:1px solid var(--r);vertical-align:top}
-.av .f{margin:8px 0 0}.av #fuentes ul{margin:0 0 14px;padding:0;list-style:none}.av #fuentes li{padding:9px 0;border-bottom:1px solid var(--r);overflow-wrap:anywhere}
-.av #line td:first-child{white-space:nowrap;font-weight:600}
-.av a{color:inherit;text-underline-offset:3px}
-.av summary{cursor:pointer;font-weight:600;padding:12px 0}
-.av .tw{max-height:440px;overflow:auto;margin-top:12px}.av .tw th{position:sticky;top:0;background:var(--color-bg)}
-@media(max-width:760px){.av .side{grid-template-columns:minmax(0,1fr)}.av .pair{gap:26px 18px}.av .n{font-size:42px}.av section{padding-bottom:34px}.av select{font-size:16px}}
-</style>
 <div class="av">
 <div class="bar"><div><a href="https://www.elmyutant.dev" target="_blank" rel="noopener"><svg role="img" aria-label="elMyutant" style="width:222px;height:76px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 111 38" shape-rendering="crispEdges"><path fill="#eadfcb" d="M18 3h1v1h-1zM17 4h3v1h-3zM17 5h3v1h-3zM17 6h3v1h-3zM16 7h5v1h-5zM16 8h5v1h-5zM16 9h5v1h-5zM15 10h7v1h-7zM15 11h7v1h-7zM11 12h1v1h-1zM15 12h7v1h-7zM25 12h1v1h-1zM10 13h2v1h-2zM14 13h1v1h-1zM22 13h1v1h-1zM25 13h2v1h-2zM3 14h9v1h-9zM13 14h1v1h-1zM23 14h1v1h-1zM25 14h9v1h-9zM4 15h7v1h-7zM12 15h1v1h-1zM24 15h1v1h-1zM26 15h7v1h-7zM5 16h3v1h-3zM13 16h1v1h-1zM23 16h1v1h-1zM29 16h3v1h-3zM6 17h3v1h-3zM14 17h1v1h-1zM22 17h1v1h-1zM28 17h3v1h-3zM7 18h3v1h-3zM15 18h7v1h-7zM27 18h3v1h-3zM8 19h3v1h-3zM18 19h1v1h-1zM26 19h3v1h-3zM9 20h3v1h-3zM13 20h2v1h-2zM17 20h3v1h-3zM22 20h2v1h-2zM25 20h3v1h-3zM10 21h4v1h-4zM17 21h3v1h-3zM23 21h4v1h-4zM10 22h3v1h-3zM16 22h5v1h-5zM24 22h3v1h-3zM9 23h4v1h-4zM16 23h5v1h-5zM24 23h4v1h-4zM10 24h3v1h-3zM16 24h5v1h-5zM24 24h3v1h-3zM11 25h3v1h-3zM17 25h3v1h-3zM23 25h3v1h-3zM12 26h2v1h-2zM17 26h3v1h-3zM23 26h2v1h-2zM12 27h2v1h-2zM17 27h3v1h-3zM23 27h2v1h-2zM13 28h2v1h-2zM17 28h3v1h-3zM22 28h2v1h-2zM14 29h1v1h-1zM17 29h3v1h-3zM22 29h1v1h-1zM14 30h1v1h-1zM17 30h3v1h-3zM22 30h1v1h-1zM17 31h3v1h-3zM17 32h3v1h-3zM18 33h1v1h-1zM18 34h1v1h-1zM47 11h3v1h-3zM51 11h7v1h-7zM59 11h3v1h-3zM47 12h3v1h-3zM51 12h12v1h-12zM47 13h3v1h-3zM52 13h3v1h-3zM56 13h3v1h-3zM60 13h3v1h-3zM83 13h2v1h-2zM104 13h2v1h-2zM47 14h3v1h-3zM52 14h3v1h-3zM56 14h3v1h-3zM60 14h3v1h-3zM82 14h3v1h-3zM90 14h1v1h-1zM103 14h3v1h-3zM41 15h4v1h-4zM47 15h3v1h-3zM52 15h3v1h-3zM56 15h3v1h-3zM60 15h3v1h-3zM64 15h3v1h-3zM68 15h3v1h-3zM73 15h2v1h-2zM77 15h3v1h-3zM81 15h6v1h-6zM88 15h4v1h-4zM94 15h7v1h-7zM102 15h6v1h-6zM39 16h7v1h-7zM47 16h3v1h-3zM52 16h3v1h-3zM56 16h3v1h-3zM60 16h3v1h-3zM64 16h3v1h-3zM68 16h3v1h-3zM73 16h3v1h-3zM77 16h3v1h-3zM82 16h3v1h-3zM88 16h4v1h-4zM94 16h7v1h-7zM103 16h3v1h-3zM39 17h3v1h-3zM43 17h3v1h-3zM47 17h3v1h-3zM52 17h3v1h-3zM56 17h3v1h-3zM60 17h3v1h-3zM65 17h2v1h-2zM69 17h2v1h-2zM73 17h3v1h-3zM77 17h3v1h-3zM82 17h3v1h-3zM90 17h3v1h-3zM94 17h3v1h-3zM98 17h3v1h-3zM103 17h3v1h-3zM39 18h3v1h-3zM43 18h3v1h-3zM47 18h3v1h-3zM52 18h3v1h-3zM56 18h3v1h-3zM60 18h3v1h-3zM65 18h2v1h-2zM69 18h2v1h-2zM73 18h3v1h-3zM77 18h3v1h-3zM82 18h3v1h-3zM89 18h4v1h-4zM94 18h3v1h-3zM99 18h2v1h-2zM103 18h3v1h-3zM39 19h3v1h-3zM43 19h3v1h-3zM47 19h3v1h-3zM52 19h3v1h-3zM56 19h3v1h-3zM60 19h3v1h-3zM65 19h2v1h-2zM69 19h2v1h-2zM73 19h3v1h-3zM77 19h3v1h-3zM82 19h3v1h-3zM87 19h6v1h-6zM94 19h3v1h-3zM99 19h2v1h-2zM103 19h3v1h-3zM39 20h6v1h-6zM47 20h3v1h-3zM52 20h3v1h-3zM56 20h3v1h-3zM60 20h3v1h-3zM65 20h2v1h-2zM69 20h2v1h-2zM73 20h3v1h-3zM77 20h3v1h-3zM82 20h3v1h-3zM86 20h3v1h-3zM90 20h3v1h-3zM94 20h3v1h-3zM99 20h2v1h-2zM103 20h3v1h-3zM39 21h5v1h-5zM47 21h3v1h-3zM52 21h3v1h-3zM56 21h3v1h-3zM60 21h3v1h-3zM65 21h2v1h-2zM69 21h2v1h-2zM73 21h3v1h-3zM77 21h3v1h-3zM82 21h3v1h-3zM86 21h2v1h-2zM90 21h3v1h-3zM94 21h3v1h-3zM99 21h2v1h-2zM103 21h3v1h-3zM39 22h3v1h-3zM47 22h3v1h-3zM52 22h3v1h-3zM56 22h3v1h-3zM60 22h3v1h-3zM65 22h2v1h-2zM69 22h2v1h-2zM73 22h3v1h-3zM77 22h3v1h-3zM82 22h3v1h-3zM86 22h2v1h-2zM90 22h3v1h-3zM94 22h3v1h-3zM99 22h2v1h-2zM103 22h3v1h-3zM39 23h3v1h-3zM47 23h3v1h-3zM52 23h3v1h-3zM56 23h3v1h-3zM60 23h3v1h-3zM65 23h6v1h-6zM73 23h3v1h-3zM77 23h3v1h-3zM82 23h3v1h-3zM86 23h3v1h-3zM90 23h3v1h-3zM94 23h3v1h-3zM99 23h2v1h-2zM103 23h3v1h-3zM39 24h5v1h-5zM47 24h4v1h-4zM52 24h3v1h-3zM56 24h8v1h-8zM65 24h6v1h-6zM73 24h8v1h-8zM82 24h3v1h-3zM86 24h7v1h-7zM94 24h4v1h-4zM99 24h3v1h-3zM103 24h3v1h-3zM40 25h3v1h-3zM48 25h2v1h-2zM52 25h2v1h-2zM57 25h1v1h-1zM61 25h2v1h-2zM66 25h1v1h-1zM68 25h3v1h-3zM74 25h2v1h-2zM78 25h2v1h-2zM82 25h2v1h-2zM87 25h2v1h-2zM90 25h2v1h-2zM95 25h2v1h-2zM99 25h2v1h-2zM103 25h2v1h-2zM68 26h3v1h-3zM66 27h4v1h-4zM65 28h4v1h-4z"/><path fill="#9a3ad6" d="M17 13h3v1h-3zM16 14h2v1h-2zM19 14h2v1h-2zM16 15h2v1h-2zM19 15h2v1h-2zM16 16h2v1h-2zM19 16h2v1h-2zM17 17h3v1h-3z"/></svg></a></div></div>
 <div class="in">
 <div id="turno">
-<style>
-.av #turno{padding:0 0 40px}.av #turno [hidden]{display:none}.av #turno h1{margin-bottom:18px}
-.av #cm-find{max-width:640px}.av #cm-find label{display:block;font-weight:600;margin-bottom:4px}.av #cm-q{font-size:20px;height:54px}
-.av #cm-list,.av #cm-next{list-style:none;margin:0;padding:0}.av #cm-list button{display:block;width:100%;min-height:48px;padding:10px 0;text-align:left;font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--r);cursor:pointer}
-.av #cm-list button:hover b{text-decoration:underline}.av #cm-list span{display:block;font-size:14.5px;line-height:1.4;color:var(--color-fg-muted)}
-.av #cm-note{margin:10px 0 0;min-height:1.5em}.av #turno button:focus-visible{outline:3px solid var(--x);outline-offset:3px}.av #cm-answer:focus{outline:none}
-.av .cm-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;max-width:760px;margin-bottom:14px}.av .cm-top b{display:block;font-size:19px;line-height:1.3}
-.av #cm-change{flex:none;min-height:44px;padding:0 14px;font:600 16px "BA",sans-serif;color:inherit;background:transparent;border:2px solid var(--color-fg);cursor:pointer}
-.av #cm-big{font:600 clamp(33px,5.4vw,58px)/1.08 "BC","Arial Narrow",sans-serif;max-width:20ch;margin:0 0 18px;text-wrap:balance}.av #cm-big .lead{display:block;font-size:.66em;margin-bottom:6px}
-.av #cm-next-h{font-weight:600;margin:0 0 2px}.av #cm-next{max-width:640px}.av #cm-next li{padding:8px 0;border-bottom:1px solid var(--r)}.av #cm-next .falta{color:var(--color-fg-muted)}.av #cm-next b{color:var(--color-fg)}
-.av .cm-aviso{font-weight:600;margin:16px 0 4px}.av #cm-stale{border-left:5px solid var(--x);padding:4px 0 4px 12px;color:var(--x);font-weight:600;margin-bottom:18px}
-</style>
 <h1 id="title">¿Cuándo me toca?</h1>
 <form id="cm-find" role="search">
 <label for="cm-q">Escribe tu colonia</label>
@@ -86,9 +39,6 @@
 <p>En Ciudad Victoria el agua llega por tandeo. Estas son las horas que COMAPA programó para <span data-draw="mlargo">—</span>. Cada columna es un día y empieza arriba, a la medianoche. Lo azul es agua.</p>
 </header>
 <div class="pair" id="month" data-embeddable style="margin:26px 0 12px">
-<style>
-.av .ga{min-height:300px}.av .gt{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;margin:14px 0 10px}
-</style>
 <div><select id="pa" data-draw="pa" data-source="calendar" aria-label="Primera colonia"></select><div class="ch ga loading" data-draw="ga" data-source="calendar"></div></div>
 <div><select id="pb" data-draw="pb" data-source="calendar" aria-label="Segunda colonia"></select><div class="ch ga loading" data-draw="gb" data-source="calendar"></div></div>
 </div>
@@ -96,12 +46,6 @@
 <p class="q" style="margin:8px 0 44px">Elige las dos colonias que quieras. Esto es lo programado; nadie publica cuánta agua llegó de verdad.<span data-draw="falta"></span> Actualizado el <span data-draw="upd">—</span>.</p>
 
 <section id="tinaco" data-embeddable>
-<style>
-.av .fx{display:grid;gap:16px;margin:16px 0 0}.av .fx label{display:block;font-size:14.5px}.av .fx label[hidden]{display:none}.av .fx input{font:600 17px "BA",sans-serif;height:46px;width:100%;color:var(--color-fg);background:transparent;border:0;border-bottom:2px solid var(--color-fg);border-radius:0;padding:0}
-.av .two2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.av .vd{font:600 clamp(34px,5vw,54px)/1.02 "BC","Arial Narrow",sans-serif;margin:0 0 10px;max-width:none}.av .vd.bad{color:var(--x)}.av [data-v][hidden]{display:none}
-.av .tk{min-height:230px;margin-top:14px}
-</style>
 <div class="side"><div>
 <h2 id="tinaco-h">¿Me alcanza el tinaco?</h2>
 <p>Pon tus datos y revisa si aguantas hasta el siguiente turno.</p>
@@ -132,13 +76,11 @@
 <section id="hours" data-embeddable>
 <h2 id="hours-h">Las <span data-draw="entries" data-source="cal_stats" data-field="entries" data-row="0">—</span> colonias, de menos a más agua</h2>
 <p>Cada línea es una colonia y su altura son las horas de agua por semana. <span data-draw="under24" data-source="cal_stats" data-field="under24" data-row="0">—</span> reciben 24 horas o menos. <span data-draw="notdaily" data-source="cal_stats" data-field="notdaily" data-row="0">—</span> pasan al menos un día a la semana sin agua.</p>
-<style>.av .bars{min-height:300px}</style>
 <div class="ch bars loading" data-draw="bars" data-source="calendar"></div>
 <p class="q f">Fuente: <a href="#fuentes">calendario de COMAPA</a></p>
 </section>
 
 <section id="map" data-embeddable>
-<style>.av .mp{min-height:420px;overflow:hidden}.av .mp .tip{white-space:normal;max-width:250px}.av .ms{display:flex;gap:12px;align-items:center;margin-top:14px}.av .ms[hidden]{display:none}.av .ms input{flex:1;min-height:44px;accent-color:var(--w)}</style>
 <div class="side"><div>
 <h2 id="map-h">El poniente recibe menos horas</h2>
 <p>Promedio de horas programadas por código postal. Entre más intenso el azul, más agua.</p>
