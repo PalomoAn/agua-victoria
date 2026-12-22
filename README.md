@@ -7,7 +7,7 @@
 <img src="docs/phone.png" width="300" alt="The page on a phone: El Mirador's next turn is tomorrow, Tuesday 22, from 6:00 to 10:00, with the three turns after it">
 <img src="docs/desktop.png" width="560" alt="The same page on a computer, with the month charts of El Mirador and El Palmar side by side">
 
-Pick your colonia in Ciudad Victoria and the page tells you when the water is scheduled to come on next, and whether your tank will last until then. A scraper reads the city's rationing calendar (tandeo) every morning to keep it current.
+Pick your colonia in Ciudad Victoria and the page tells you when the water is scheduled to come on next, and whether your tank will last until then. A scraper reads the city's rationing calendar (tandeo) three times a day to keep it current.
 
 Independent project, not run by COMAPA. These are scheduled hours, not proof that water arrived.
 
@@ -17,7 +17,7 @@ Independent project, not run by COMAPA. These are scheduled hours, not proof tha
 COMAPA's calendar -> scrape.py -> data/YYYY/*.csv -> build.py -> site/data/ -> GitHub Pages
 ```
 
-A GitHub Action does all of it every morning. If the scraper fails, the page stays up with the last good data and the run goes red.
+A GitHub Action does all of it three times a day, in case GitHub delays or skips a run. If the scraper fails, the page stays up with the last good data and the run goes red.
 
 ## Run it on your computer
 

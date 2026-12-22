@@ -2,7 +2,10 @@ name: Update calendar and page
 
 on:
   schedule:
+    # Three tries a day: GitHub can start scheduled runs hours late, or skip them
     - cron: "17 11 * * *" # 05:17 in Ciudad Victoria
+    - cron: "43 16 * * *" # 10:43
+    - cron: "23 22 * * *" # 16:23
   push:
     branches: [main]
     paths: [site/**, build.py]
