@@ -1,4 +1,4 @@
-// "¿Cuándo me toca?": the colonia search and its answer. Loads data/turns.json on its own, before the charts.
+// "¿Cuándo me toca el agua?": the colonia search and its answer. Loads data/turns.json on its own, before the charts.
 // Times are minutes counted from 1970 on Ciudad Victoria's wall clock, never the visitor's.
 const turno = (() => {
   const DAY = 1440, SITE = 'https://tandeo.comapavictoria.gob.mx/', KEY = 'colonia';

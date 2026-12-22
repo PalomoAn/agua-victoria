@@ -32,8 +32,8 @@ body{margin:0;background:#f3ebdc}:root{--sans:system-ui,sans-serif}
 .av summary{cursor:pointer;font-weight:600;padding:12px 0}
 .av .tw{max-height:440px;overflow:auto;margin-top:12px}.av .tw th{position:sticky;top:0;background:var(--color-bg)}
 @media(max-width:760px){.av .side{grid-template-columns:minmax(0,1fr)}.av .pair{gap:26px 18px}.av .n{font-size:42px}.av section{padding-bottom:34px}.av select{font-size:16px}}
-.av #turno{padding:0 0 40px}.av #turno [hidden]{display:none}.av #turno h1{margin-bottom:18px}
-.av #cm-find{max-width:640px}.av #cm-find label{display:block;font-weight:600;margin-bottom:4px}.av #cm-q{font-size:20px;height:54px}
+.av #turno{padding:0 0 40px}.av #turno [hidden]{display:none}.av #turno h1{margin-bottom:8px}.av #turno .cm-sub{font-size:20px;margin-bottom:18px}
+.av #cm-find{max-width:640px}.av #cm-find label{display:block;font-weight:600;margin-bottom:4px}.av #cm-q{font-size:20px;height:54px;padding:0 14px;border:2px solid var(--color-fg)}.av #cm-q::placeholder{color:var(--color-fg-muted);opacity:1;font-weight:400}
 .av #cm-list,.av #cm-next{list-style:none;margin:0;padding:0}.av #cm-list button{display:block;width:100%;min-height:48px;padding:10px 0;text-align:left;font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--r);cursor:pointer}
 .av #cm-list button:hover b{text-decoration:underline}.av #cm-list span{display:block;font-size:14.5px;line-height:1.4;color:var(--color-fg-muted)}
 .av #cm-note{margin:10px 0 0;min-height:1.5em}.av #turno button:focus-visible{outline:3px solid var(--x);outline-offset:3px}.av #cm-answer:focus{outline:none}
