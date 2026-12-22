@@ -109,7 +109,7 @@ dash.draw('mapc',(el)=>{const d=dash.data('map_areas');if(d.status==='loading')r
 
 const num=(q,d,a,b)=>{const v=parseFloat(mval('.av '+q,d));return Number.isFinite(v)&&v>=a?Math.min(b,v):d};
 dash.draw('tc',(el)=>{const d=dash.data('calendar');if(d.status!=='ok'){el.replaceChildren();return}
- el.replaceChildren(...[...d.data].sort((a,b)=>a.name.localeCompare(b.name,'es')).map(r=>new Option(r.name,r.id)));const r=chosen(d.data,'pa');if(r)el.value=r.id;el.onchange=()=>{pick.pa=el.value;drawAll()}});
+ el.replaceChildren(...[...d.data].sort((a,b)=>a.name.localeCompare(b.name,'es')).map(r=>new Option(r.name,r.id)));const r=chosen(d.data,'pa');if(r)el.value=r.id;el.onchange=()=>{pick.pa=el.value;drawAll();visitas.once('tinaco')}});
 // Service spans in hours since day 1, joined when one touches the next. Incomplete days are left out.
 const spans=r=>{const a=slots(r).flatMap(z=>z.d.filter(d=>!M().skip.includes(d)).map(d=>[(d-1)*24+z.a,(d-1)*24+z.b])).sort((p,q)=>p[0]-q[0]),o=[];a.forEach(p=>{const l=o[o.length-1];if(l&&p[0]<=l[1])l[1]=Math.max(l[1],p[1]);else o.push([...p])});return o};
 // A gap that crosses a day without data can't be measured.
@@ -137,7 +137,7 @@ dash.draw('tk',(el)=>{verdict();const c=box(el,'calendar','Nivel del tinaco dura
  [1,10,20,T/24].forEach(d=>tx(s,d===T/24?w:x((d-.5)*24),h-6,d,d===T/24?'end':'middle'));
  const at=u=>{if(u<P[0][0])return null;const i=d3.bisector(p=>p[0]).right(P,u)-1,p=P[i],q=P[i+1];return !q?Math.max(0,k.cap-k.rate*(u-p[0])):q[0]===p[0]?q[1]:p[1]+(q[1]-p[1])*(u-p[0])/(q[0]-p[0])};
  s.on('pointermove',e=>{const m=d3.pointer(e),u=Math.max(0,Math.min(T-1,x.invert(m[0]))),v=at(u);c.show(m[0],m[1],cuando(Math.floor(u))+': '+(v===null?'antes del primer turno':E.some(q=>u>=q[0]&&u<q[1])?'vacío':I(Math.round(v/10)*10)+' litros'))}).on('pointerleave',c.hide)});
-document.querySelectorAll('.av #ts,.av #to,.av #tp,.av #tg').forEach(e=>['input','change'].forEach(n=>e.addEventListener(n,()=>{document.querySelectorAll('.av #tol').forEach(x=>{x.hidden=mval('.av #ts','1')!=='0'});tanque()})));
+document.querySelectorAll('.av #ts,.av #to,.av #tp,.av #tg').forEach(e=>['input','change'].forEach(n=>e.addEventListener(n,()=>{document.querySelectorAll('.av #tol').forEach(x=>{x.hidden=mval('.av #ts','1')!=='0'});tanque();visitas.once('tinaco')})));
 const norm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 dash.draw('rows',(el)=>{const d=dash.data('calendar');el.replaceChildren();if(d.status!=='ok')return;const q=norm(mval('.av #q',''));
  d.data.filter(r=>norm(r.name+' '+r.sector).includes(q)).sort((a,b)=>a.hours_per_week-b.hours_per_week).forEach(r=>{const tr=document.createElement('tr');tr.dataset.key=r.id;['name','horario','days_per_week','hours_per_week'].forEach(k=>{const td=document.createElement('td');td.textContent=r[k]||'Sin servicio';tr.append(td)});el.append(tr)})});

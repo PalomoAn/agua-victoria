@@ -185,6 +185,7 @@ const turno = (() => {
     history.replaceState(null, '', `#${new URLSearchParams({ colonia: c.raw, sector: c.sector })}`); // ready to share
     open(c);
     $('cm-answer').focus();
+    visitas.once('colonia');
   }
   function ask(list, note) {
     $('cm-answer').hidden = true;

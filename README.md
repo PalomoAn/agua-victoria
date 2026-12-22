@@ -37,6 +37,7 @@ python -m http.server -d site
 - From the 28th on, the scraper also tries days 2 to 7 of the next month. If those fail, the run still counts.
 - **A missing day is not a day without water.** `site/data/turns.json` gives each one a reason (`first`, `no_list`, `partial`, `unread`) and the page says it. The reasons for days we asked for and didn't get are in `data/missing.json`.
 - **Sharing a colonia:** `#colonia=EL MIRADOR, COLONIA&sector=MIRADOR`. The address bar has the link after you choose one. The analytics script only sends the path, so it never sees the colonia.
+- **Analytics:** GoatCounter, no cookies. Besides the visit, it counts two events once per visit: `eligio-colonia` (picked one in the search at the top) and `uso-tinaco` (changed something in the tank calculator). Neither says which colonia or what was typed.
 - **No 1st of the month.** The date code on COMAPA's page can't ask for it.
 - The scraper uses the page like a visitor would. The API behind it needs a key that belongs to COMAPA's site, so this doesn't call it directly.
 - A day is never saved if the row count doesn't match the page's own heading.
@@ -51,6 +52,7 @@ python -m http.server -d site
 | `build.py` | Turns a month of days into one row per colonia, and the coming days into `turns.json` |
 | `site/index.html`, `site/app.js` | The page and its charts |
 | `site/turno.js` | "¿Cuándo me toca el agua?": the search and the answer |
+| `site/visitas.js` | The two GoatCounter events |
 | `site/style.css` | All the page's CSS |
 | `site/dash.js` | Loads the data files and redraws |
 | `tests/` | Run against a local copy of COMAPA's page behaviour, not the real site. `test_turno.py` opens the page with a fixed clock |

@@ -293,3 +293,39 @@ def test_fits_a_phone(visit):
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
     top = page.locator("#cm-big").bounding_box()
     assert top["y"] + top["height"] < 844  # no scrolling to read the answer
+
+
+HITS = "window.hits = []; window.goatcounter = { count: (v) => hits.push(v) };"
+PICKED = {"path": "eligio-colonia", "title": "eligio-colonia", "referrer": "", "event": True}
+TANK = {"path": "uso-tinaco", "title": "uso-tinaco", "referrer": "", "event": True}
+
+
+def pick(page, text):
+    page.get_by_label("Escribe tu colonia").fill(text)
+    page.locator("#cm-list button").first.click()
+
+
+def test_events_are_sent_once_and_say_nothing_else(visit):
+    page = visit("2026-12-21T19:00", script=HITS)
+    pick(page, "palmar")
+    page.click("#cm-change")
+    pick(page, "el mirador")
+    assert page.evaluate("hits") == [PICKED]
+    page.fill("#tp", "7")
+    page.select_option("#ts", "0")
+    page.fill("#to", "4321")
+    page.select_option("#tc", index=3)
+    assert page.evaluate("hits") == [PICKED, TANK]
+
+
+def test_a_saved_or_shared_colonia_is_not_a_pick(visit):
+    assert visit("2026-12-21T19:00", MIRADOR, script=HITS).evaluate("hits") == []
+    link = "#colonia=EL%20PALMAR%2C%20COLONIA&sector=3%2B500"
+    assert visit("2026-12-21T19:00", script=HITS, link=link).evaluate("hits") == []
+
+
+def test_an_event_waits_for_the_analytics_script(visit):
+    page = visit("2026-12-21T19:00")  # the script hasn't loaded
+    pick(page, "palmar")
+    page.evaluate(HITS + "document.querySelector('script[data-goatcounter]').dispatchEvent(new Event('load'))")
+    assert page.evaluate("hits") == [PICKED]
