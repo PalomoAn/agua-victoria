@@ -145,6 +145,12 @@ def write_history(root=DATA):
     print(f"history: {len(rows)} colonias, {len(cols)} months, skipped {dropped} rows with an unreadable schedule")
 
 
+def last_check(root=DATA):
+    """Date of the last complete scrape, written by scrape.py. None before the first one."""
+    p = root / "checked.txt"
+    return date.fromisoformat(p.read_text().strip()).isoformat() if p.exists() else None
+
+
 def main(today=None, root=DATA):
     today = today or date.today()
     year, month = today.year, today.month
@@ -154,6 +160,9 @@ def main(today=None, root=DATA):
     good = good_days(days)
     if len(good) < MIN_DAYS:
         print(f"only {len(good)} good days for {year}-{month:02d}, keeping the calendar already on the page")
+        old = OUT / "meta.json"
+        if old.exists() and last_check(root):
+            old.write_text(json.dumps({**json.loads(old.read_text()), "updated": last_check(root)}))
         return
     rows = build(days, good)
     size = cal.monthrange(year, month)[1]
@@ -162,7 +171,7 @@ def main(today=None, root=DATA):
         w.writeheader()
         w.writerows(rows)
     stamps = [r["scraped_at"] for d in days.values() for r in d]
-    updated = datetime.fromisoformat(max(stamps)).date().isoformat()
+    updated = last_check(root) or datetime.fromisoformat(max(stamps)).date().isoformat()
     meta = {"month": f"{year}-{month:02d}", "days": size,
             "skip": [d for d in range(1, size + 1) if d not in good], "updated": updated, "source": "scraper"}
     (OUT / "meta.json").write_text(json.dumps(meta))

@@ -1,4 +1,5 @@
 import csv
+import json
 import sys
 from datetime import date
 from pathlib import Path
@@ -107,3 +108,17 @@ def test_page_changes_only_with_enough_days(tmp_path, monkeypatch, last, replace
     assert (tmp_path / "calendar.csv").exists() is replaced
     if replaced:
         assert '"skip": [1]' in (tmp_path / "meta.json").read_text()
+
+
+def test_updated_is_the_last_check_not_the_last_change(tmp_path, monkeypatch):
+    monkeypatch.setattr(build, "OUT", tmp_path)
+    data, meta = tmp_path / "data", lambda: json.loads((tmp_path / "meta.json").read_text())
+    write(data, 1, 31)  # every row was scraped on Jan 2
+    build.main(date(2027, 1, 20), data)
+    assert meta()["updated"] == "2027-01-02"  # no check recorded yet
+    (data / "checked.txt").write_text("2027-01-20\n")
+    build.main(date(2027, 1, 20), data)
+    assert meta()["updated"] == "2027-01-20"
+    (data / "checked.txt").write_text("2027-02-03\n")
+    build.main(date(2027, 2, 3), data)  # February isn't loaded: January stays, the check date moves
+    assert (meta()["month"], meta()["updated"]) == ("2027-01", "2027-02-03")

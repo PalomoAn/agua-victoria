@@ -76,3 +76,22 @@ def test_unchanged_day_is_not_rewritten(tmp_path, site):
     f.write_bytes(before)
     go(tmp_path, site, "2026-03-05")
     assert f.read_bytes() == before
+
+
+@pytest.mark.parametrize("args, result, recorded", [
+    ([], "ok", True),
+    ([], "failed", False),
+    ([], "today empty", False),
+    (["--from", "2026-03-05", "--to", "2026-03-06"], "ok", False),
+])
+def test_only_a_complete_check_is_recorded(tmp_path, monkeypatch, args, result, recorded):
+    today = scrape.datetime.now(scrape.TZ).date()
+    outcome = {"ok": ([today], [], []), "failed": ([today], [], [today]), "today empty": ([date(2026, 3, 5)], [today], [])}[result]
+    monkeypatch.setattr(scrape, "run", lambda *_: outcome)
+    monkeypatch.setattr(sys, "argv", ["scrape.py", "--out", str(tmp_path), *args])
+    with pytest.raises(SystemExit):
+        scrape.main()
+    f = tmp_path / "checked.txt"
+    assert f.exists() is recorded
+    if recorded:
+        assert f.read_text().strip() == today.isoformat()

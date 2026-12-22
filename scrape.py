@@ -173,7 +173,10 @@ def main():
     if not a.force:
         # today and later are always read again: COMAPA can still change them
         days = [d for d in days if d >= today or not path_for(a.out, d).exists()]
-    _, empty, failed = run(days, a.out, a.url, a.delay)
+    saved, empty, failed = run(days, a.out, a.url, a.delay)
+    # The page's "Actualizado el". Only a complete check counts, even if no schedule changed.
+    if not a.start and not a.end and saved and not failed and today not in empty:
+        (a.out / "checked.txt").write_text(today.isoformat() + "\n")
     # An empty today means the site broke or stopped publishing: make the job go red.
     sys.exit(1 if failed or today in empty else 0)
 

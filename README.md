@@ -38,6 +38,7 @@ python -m http.server -d site
 
 - **What updates daily:** the month chart, the tank calculator, the colonia ranking and the search. **What doesn't:** the map, the comparison by date, the dam, supply, marginalisation and rain sections. Those are a snapshot from December 2026.
 - The page changes month once COMAPA has loaded at least 14 good days of it. Until then it keeps the old one, and says which.
+- "Actualizado el" is the date of the last complete check, kept in `data/checked.txt`. A failed run doesn't move it.
 - **No 1st of the month.** The date code on COMAPA's page can't ask for it.
 - The scraper uses the page like a visitor would. The API behind it needs a key that belongs to COMAPA's site, so this doesn't call it directly.
 - A day is never saved if the row count doesn't match the page's own heading.
