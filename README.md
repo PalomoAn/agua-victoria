@@ -5,6 +5,7 @@
 **Live: https://palomoan.github.io/agua-victoria/**
 
 <img src="docs/phone.png" width="300" alt="The page on a phone: El Mirador's next turn is tomorrow, Tuesday 22, from 6:00 to 10:00, with the three turns after it">
+<img src="docs/desktop.png" width="560" alt="The same page on a computer, with the month charts of El Mirador and El Palmar side by side">
 
 Pick your colonia in Ciudad Victoria and the page tells you when the water is scheduled to come on next, and whether your tank will last until then. A scraper reads the city's rationing calendar (tandeo) every morning to keep it current.
 
