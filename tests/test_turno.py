@@ -42,6 +42,9 @@ def rows_for(d):
     return rows
 
 
+ThreadingHTTPServer.request_queue_size = 128  # the default, 5, refuses connections when the machine is busy
+
+
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *_): pass
 
