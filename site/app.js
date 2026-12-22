@@ -81,8 +81,6 @@ dash.draw('hg',(el)=>{const q=hrow(hpick()),c=box(el,'colonia_months','Horas pro
  D.filter(p=>p.v!==null).forEach(p=>s.append('circle').attr('cx',x(p.c)).attr('cy',y(p.v)).attr('r',3.5).style('fill',W));
  const n=D.length-1;D.forEach((p,i)=>{const jan=p.d.getUTCMonth()===0&&x(p.c)-x(D[0].c)>70&&x(D[n].c)-x(p.c)>60;if(i===0||i===n||jan)tx(s,x(p.c),h-6,i===0||i===n?my(p.d):mes(p.d)+' '+p.d.getUTCFullYear(),i===0?'start':i===n?'end':'middle')});
  s.on('pointermove',e=>{const m=d3.pointer(e)[0],p=D.reduce((a,z)=>Math.abs(x(z.c)-m)<Math.abs(x(a.c)-m)?z:a);c.show(x(p.c),p.v===null?y(0):y(p.v),my(p.d)+': '+(p.v===null?'sin datos':p.v+' h por semana'))}).on('pointerleave',c.hide)});
-dash.draw('eqc',(el)=>{const c=box(el,'equity','Mediana de horas por semana según el grado de marginación',212);if(!c)return;const {s,w,h}=c,D=c.rows,rh=h/D.length,l=152,x=d3.scaleLinear().domain([0,70]).range([l,w-6]);
- D.forEach((q,i)=>{const v=+q.median_hours;tx(s,0,i*rh+rh/2+4,q.group);s.append('rect').attr('x',l).attr('y',i*rh+5).attr('height',rh-10).attr('width',x(v)-l).style('fill',W);tx(s,x(v)+7,i*rh+rh/2+4,Math.round(v)+' h','start','k')})});
 dash.draw('fcc',(el)=>{const c=box(el,'forecast','Caudal real y estimado de los manantiales, de 2000 a 2022',290);if(!c)return;const {s,w,h}=c,l=42,r=84,t=10,b=26,D=c.rows.map(q=>({y:+q.year,a:+q.actual_lps,p:+q.predicted_lps}));
  const x=d3.scaleLinear().domain(d3.extent(D,q=>q.y)).range([l+6,w-r]),y=d3.scaleLinear().domain([0,560]).range([h-b,t]);yax(s,y,l,r,w,I);
  [['a',W,3],['p',X,2]].forEach(k=>s.append('path').attr('d',d3.line().x(q=>x(q.y)).y(q=>y(q[k[0]]))(D)).style('fill','none').style('stroke',k[1]).style('stroke-width',k[2]));
