@@ -38,6 +38,7 @@ body{margin:0;background:#f3ebdc}:root{--sans:system-ui,sans-serif}
 .av #cm-list button:hover b{text-decoration:underline}.av #cm-list span{display:block;font-size:14.5px;line-height:1.4;color:var(--color-fg-muted)}
 .av #cm-note{margin:10px 0 0;min-height:1.5em}.av #turno button:focus-visible{outline:3px solid var(--x);outline-offset:3px}.av #cm-answer:focus{outline:none}
 .av .cm-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;max-width:760px;margin-bottom:14px}.av .cm-top b{display:block;font-size:19px;line-height:1.3}
+@media(min-width:761px){.av .cm-top{justify-content:flex-start;gap:28px}}
 .av #cm-change{flex:none;min-height:44px;padding:0 14px;font:600 16px "BA",sans-serif;color:inherit;background:transparent;border:2px solid var(--color-fg);cursor:pointer}
 .av #cm-big{font:600 clamp(33px,5.4vw,58px)/1.08 "BC","Arial Narrow",sans-serif;max-width:20ch;margin:0 0 18px;text-wrap:balance}.av #cm-big .lead{display:block;font-size:.66em;margin-bottom:6px}
 .av #cm-next-h{font-weight:600;margin:0 0 2px}.av #cm-next{max-width:640px}.av #cm-next li{padding:8px 0;border-bottom:1px solid var(--r)}.av #cm-next .falta{color:var(--color-fg-muted)}.av #cm-next b{color:var(--color-fg)}
