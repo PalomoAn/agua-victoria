@@ -2,7 +2,11 @@
 
 [![Tests](https://github.com/PalomoAn/agua-victoria/actions/workflows/tests.yml/badge.svg)](https://github.com/PalomoAn/agua-victoria/actions/workflows/tests.yml)
 
-When does the water come on in Ciudad Victoria? A page with the city's rationing schedule (tandeo) by colonia, and the scraper that keeps it current.
+**Live: https://palomoan.github.io/agua-victoria/**
+
+<img src="docs/phone.png" width="300" alt="The page on a phone: El Mirador's next turn is tomorrow, Tuesday 22, from 6:00 to 10:00, with the three turns after it">
+
+Pick your colonia in Ciudad Victoria and the page tells you when the water is scheduled to come on next, and whether your tank will last until then. A scraper reads the city's rationing calendar (tandeo) every morning to keep it current.
 
 Independent project, not run by COMAPA. These are scheduled hours, not proof that water arrived.
 
@@ -13,15 +17,6 @@ COMAPA's calendar -> scrape.py -> data/YYYY/*.csv -> build.py -> site/data/ -> G
 ```
 
 A GitHub Action does all of it every morning. If the scraper fails, the page stays up with the last good data and the run goes red.
-
-## Set it up
-
-1. Create a **public** repo called `agua-victoria` and push these files to `main`. (Pages needs a paid plan for private repos.)
-2. Settings > Pages > Source: **GitHub Actions**. Do this before the first run, or the deploy step fails.
-3. Actions > Update calendar and page > **Run workflow**, without the backfill box. This tests the scraper on the rest of this month.
-4. Check a few rows in `data/` against COMAPA's page. Then run it again with the backfill box ticked (30 to 45 minutes).
-
-The page will be at `https://<user>.github.io/agua-victoria/`. For your own domain: Settings > Pages > Custom domain, plus a CNAME record pointing to `<user>.github.io`.
 
 ## Run it on your computer
 
@@ -36,7 +31,7 @@ python -m http.server -d site
 
 ## Good to know
 
-- **What updates daily:** the answer at the top ("¿Cuándo me toca?"), the month chart, the tank calculator, the colonia ranking and the search. **What doesn't:** the map, the comparison by date, the dam, supply, marginalisation and rain sections. Those are a snapshot from December 2026.
+- **What updates daily:** the answer at the top ("¿Cuándo me toca el agua?"), the month chart, the tank calculator, the colonia ranking and the search. **What doesn't:** the map, the comparison by date, the dam, supply, marginalisation and rain sections. Those are a snapshot from December 2026.
 - The page changes month once COMAPA has loaded at least 14 good days of it. Until then it keeps the old one, and says which.
 - "Revisado por última vez" is the last complete check of this month, kept in `site/data/last_check.json`. A failed run doesn't move it, and after 48 hours the page shows a warning.
 - From the 28th on, the scraper also tries days 2 to 7 of the next month. If those fail, the run still counts.
@@ -46,7 +41,6 @@ python -m http.server -d site
 - The scraper uses the page like a visitor would. The API behind it needs a key that belongs to COMAPA's site, so this doesn't call it directly.
 - A day is never saved if the row count doesn't match the page's own heading.
 - A colonia listed under two sectors in one month gets one row per sector. If COMAPA ever moved a colonia to another sector mid-month, it would show as two rows with part of the hours each. From November 2025 to December 2026 that never happened.
-- Until the first good scrape, the page shows a December calendar where 408 of 481 colonias were inferred from others in the same sector.
 - GitHub can run scheduled jobs late, and its servers might be blocked by COMAPA. If so, run `scrape.py` elsewhere and push `data/`.
 
 ## Files
@@ -56,10 +50,19 @@ python -m http.server -d site
 | `scrape.py` | Reads COMAPA's calendar, one CSV per day |
 | `build.py` | Turns a month of days into one row per colonia, and the coming days into `turns.json` |
 | `site/index.html`, `site/app.js` | The page and its charts |
-| `site/turno.js` | "¿Cuándo me toca?": the search and the answer |
+| `site/turno.js` | "¿Cuándo me toca el agua?": the search and the answer |
 | `site/style.css` | All the page's CSS |
 | `site/dash.js` | Loads the data files and redraws |
 | `tests/` | Run against a local copy of COMAPA's page behaviour, not the real site. `test_turno.py` opens the page with a fixed clock |
+
+## Set it up
+
+1. Create a **public** repo called `agua-victoria` and push these files to `main`. (Pages needs a paid plan for private repos.)
+2. Settings > Pages > Source: **GitHub Actions**. Do this before the first run, or the deploy step fails.
+3. Actions > Update calendar and page > **Run workflow**, without the backfill box. This tests the scraper on the rest of this month.
+4. Check a few rows in `data/` against COMAPA's page. Then run it again with the backfill box ticked (30 to 45 minutes).
+
+The page will be at `https://<user>.github.io/agua-victoria/`. For your own domain: Settings > Pages > Custom domain, plus a CNAME record pointing to `<user>.github.io`.
 
 ## Credits
 
