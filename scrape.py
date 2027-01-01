@@ -31,11 +31,26 @@ class ScrapeError(Exception):
     """The page did not look the way we expect. Nothing gets saved."""
 
 
+def skip_impossible_day(route):
+    """On the 1st the page asks for a day like December 32. Ask for the 31st: we only need the form to show up."""
+    url = route.request.url
+    try:
+        asked_date(url)
+    except ValueError:
+        url = re.sub(r"(\d+)(?=$|\?)", lambda m: str(int(m[1]) - 1), url, count=1)
+    route.continue_(url=url)
+
+
 def open_list(page, url):
     page.goto(url, wait_until="domcontentloaded")
-    with page.expect_response(lambda r: ENDPOINT in r.url):
-        page.get_by_role("button", name="COLONIAS CON SERVICIO HOY").click()
-    page.locator("#TxtFecha").wait_for()
+    ours = re.compile(ENDPOINT)
+    page.route(ours, skip_impossible_day)  # only while opening: fetch_day must see the page's real request
+    try:
+        with page.expect_response(lambda r: ENDPOINT in r.url):
+            page.get_by_role("button", name="COLONIAS CON SERVICIO HOY").click()
+        page.locator("#TxtFecha").wait_for()
+    finally:
+        page.unroute(ours)
 
 
 def asked_date(url):

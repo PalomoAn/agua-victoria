@@ -2,6 +2,7 @@ import csv
 import json
 import sys
 import threading
+from calendar import monthrange
 from datetime import date
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -28,7 +29,7 @@ class Site(BaseHTTPRequestHandler):
         y, m, d = map(int, unquote(self.path).split("colonia/")[1].split("/"))
         if (y, m, d) == (2026, 2, 4):
             return self.reply(500, b"{}", "application/json")
-        if (y, m) < (2025, 11) or d > 31:
+        if (y, m) < (2025, 11) or d > monthrange(y, m)[1]:
             return self.reply(404, b"{}", "application/json")
         # April 6 and 7 are identical on purpose
         n = 6 if (m, d) == (4, 7) else d
@@ -61,6 +62,14 @@ def test_saves_the_right_day(tmp_path, site):
 def test_empty_day_then_recovers(tmp_path, site):
     saved, empty, failed = go(tmp_path, site, "2025-10-31", "2026-03-05")
     assert empty == [date(2025, 10, 31)] and saved == [date(2026, 3, 5)] and not failed
+
+
+@pytest.mark.parametrize("today", ["2027-01-01", "2026-03-01", "2026-10-01"])
+def test_opens_on_the_1st(tmp_path, site, today):
+    """The page asks for December 32 when it opens on January 1, and hides the form."""
+    day = today[:-1] + "2"
+    saved, empty, failed = go(tmp_path, site + "?hoy=" + today, day)
+    assert saved == [date.fromisoformat(day)] and not empty and not failed
 
 
 @pytest.mark.parametrize("bad", ["2026-02-03", "2026-02-04", "2026-05-01"])

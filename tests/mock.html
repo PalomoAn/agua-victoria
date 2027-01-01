@@ -8,6 +8,7 @@
 <table id="GridHoy"><thead><tr><th>COLONIA<th>SECTOR<th>HORARIO</thead><tbody></tbody></table></div>
 <script>
 const $ = id => document.getElementById(id);
+$('TxtFecha').value = new URLSearchParams(location.search).get('hoy') ?? '2026-12-21';
 $('GridResultados').style.display = 'none';
 async function find_() {
   const f = new Date($('TxtFecha').value);
